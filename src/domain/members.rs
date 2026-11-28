@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use diesel::prelude::*;
-use diesel_async::{AsyncPgConnection, RunQueryDsl};
+use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
 use serde::Serialize;
 
 use crate::domain::auth::Role;
@@ -25,37 +25,36 @@ pub struct Member {
 	major: Option<String>,
 }
 
+/// The fields an officer fills in to create a member. The rest of the row
+/// takes its defaults: `date_joined` is now, and the IDs start empty.
 #[derive(Insertable, Debug)]
 #[diesel(table_name = crate::schema::members)]
 #[diesel(check_for_backend(diesel::pg::Pg))]
-struct NewMember {
-	net_id: String,
-	first_name: String,
-	last_name: String,
-	major: Option<String>,
+pub struct NewMember {
+	pub net_id: String,
+	pub first_name: String,
+	pub last_name: String,
+	/// Must match a `majors.name`.
+	pub major: Option<String>,
 }
 
-/// This is the gateway to creating a new member.
-///
-/// Invalid fields may result in an error, so the row won't be created and
-/// the error must be communicated to the user.
+/// Creates a member and returns everything about them, as `member_detail`
+/// would. Never overwrites: a taken NetID fails with a unique violation.
 pub async fn create_member(
 	conn: &mut AsyncPgConnection,
-	net_id: String,
-	first_name: String,
-	last_name: String,
-	major: Option<String>,
-) -> QueryResult<usize> {
-	let m = NewMember {
-		net_id,
-		first_name,
-		last_name,
-		major,
-	};
-	diesel::insert_into(members::table)
-		.values(m)
-		.execute(conn)
-		.await
+	new: NewMember,
+) -> QueryResult<MemberDetail> {
+	conn.transaction(async |conn| {
+		diesel::insert_into(members::table)
+			.values(&new)
+			.execute(conn)
+			.await?;
+		// The row was just inserted, so it's there.
+		member_detail(conn, &new.net_id)
+			.await?
+			.ok_or(diesel::result::Error::NotFound)
+	})
+	.await
 }
 
 /// Changes to one member's `members` row, turned into a single `UPDATE` by

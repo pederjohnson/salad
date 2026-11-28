@@ -4,6 +4,7 @@
 mod auth;
 mod error;
 mod extract;
+mod majors;
 mod members;
 
 use axum::{Router, routing::get};
@@ -24,6 +25,7 @@ pub fn router(state: AppState) -> Router {
 	Router::new()
 		.route("/api/health", get(health))
 		.nest("/api/auth", auth::router())
+		.nest("/api/majors", majors::router())
 		.nest("/api/members", members::router())
 		.layer(TraceLayer::new_for_http())
 		.with_state(state)

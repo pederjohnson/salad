@@ -119,16 +119,16 @@ Like stated in the README, remember that any feature is available per-role by a 
 
 ### New Member Modal
 
-- Implementation: not started
+- Implementation: in progress
 - Reachable by clicking "New" above a members list table
 - Shown as modal above members table, in the same frame as the Member Modal
 - Editable fields matching `NewMember` in src/domain/members.rs: NetID, first name, last name, major (optional)
 	- Major is chosen from a drop-down of existing majors, not typed
 	- Frontend: not started
-	- Backend: not started (expect `GET /api/majors`)
+	- Backend: done (as `GET /api/majors`)
 - "Create" button submits the fields
 	- Frontend: not started
-	- Backend: not started (expect `POST /api/members`, responding 201 with the same body as `GET /api/members/{net_id}`)
+	- Backend: done (as `POST /api/members`)
 - Errors (taken NetID, malformed NetID, empty name) are shown next to the offending field, and the modal stays open with the entered values
 	- Frontend: not started
 	- Backend: done (through `constraint_message` in src/api/error.rs)

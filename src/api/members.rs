@@ -3,6 +3,7 @@
 //!
 //! - `GET /api/members` lists every member with whether they paid dues for the
 //!   current term.
+//! - `POST /api/members` creates a member.
 //! - `GET /api/members/{net_id}` has everything about one member.
 //! - `PATCH /api/members/{net_id}` changes some of a member's details. Roles
 //!   aren't changed here; they live in the staff table.
@@ -12,12 +13,12 @@ use serde::Deserialize;
 
 use super::{AppError, AppState, Db, RequireOfficer, auth::normalize_net_id};
 use crate::domain::members::{
-	self, MemberChanges, MemberDetail, MemberSummary,
+	self, MemberChanges, MemberDetail, MemberSummary, NewMember,
 };
 
 pub fn router() -> Router<AppState> {
 	Router::new()
-		.route("/", get(list))
+		.route("/", get(list).post(create))
 		.route("/{net_id}", get(detail).patch(update))
 }
 
@@ -38,6 +39,35 @@ async fn detail(
 		.await?
 		.map(Json)
 		.ok_or(AppError::NotFound("No member with that NetID"))
+}
+
+/// The body of `POST /api/members`. Unknown fields are rejected.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CreateRequest {
+	net_id: String,
+	first_name: String,
+	last_name: String,
+	/// Optional; an empty string means none.
+	major: Option<String>,
+}
+
+/// Responds 201 with the new member, in the same shape as
+/// `GET /api/members/{net_id}`, or 400 or 409 if a field is invalid (in which
+/// case nothing is created).
+async fn create(
+	_: RequireOfficer,
+	Db(mut conn): Db,
+	Json(body): Json<CreateRequest>,
+) -> Result<(StatusCode, Json<MemberDetail>), AppError> {
+	let new = NewMember {
+		net_id: normalize_net_id(&body.net_id)?,
+		first_name: non_empty(body.first_name, "First name can't be empty")?,
+		last_name: non_empty(body.last_name, "Last name can't be empty")?,
+		major: clearable(body.major).flatten(),
+	};
+	let member = members::create_member(&mut conn, new).await?;
+	Ok((StatusCode::CREATED, Json(member)))
 }
 
 /// The body of `PATCH /api/members/{net_id}`. Send only the fields that
@@ -85,14 +115,23 @@ async fn update(
 }
 
 /// For a column that can't be empty: trims it, and rejects an empty string.
+fn non_empty(
+	value: String,
+	empty_message: &'static str,
+) -> Result<String, AppError> {
+	let value = value.trim();
+	if value.is_empty() {
+		return Err(AppError::BadRequest(empty_message));
+	}
+	Ok(value.to_string())
+}
+
+/// `non_empty` for a field that may be left out (`None`).
 fn required(
 	value: Option<String>,
 	empty_message: &'static str,
 ) -> Result<Option<String>, AppError> {
-	match value.map(|v| v.trim().to_string()) {
-		Some(v) if v.is_empty() => Err(AppError::BadRequest(empty_message)),
-		v => Ok(v),
-	}
+	value.map(|v| non_empty(v, empty_message)).transpose()
 }
 
 /// For a nullable column edited in a text box: trims it, and treats an empty
