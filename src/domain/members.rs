@@ -141,7 +141,8 @@ pub struct MemberSummary {
 	pub role: Role,
 }
 
-/// Every member, sorted by last name, whether or not they're active.
+/// Every member, newest first, whether or not they're active. Members who
+/// joined at the same moment (such as a batch import) are sorted by name.
 pub async fn list_members(
 	conn: &mut AsyncPgConnection,
 ) -> QueryResult<Vec<MemberSummary>> {
@@ -154,7 +155,11 @@ pub async fn list_members(
 			has_paid_current_term(members::net_id),
 			Role::columns(),
 		))
-		.order((members::last_name, members::first_name))
+		.order((
+			members::date_joined.desc(),
+			members::last_name,
+			members::first_name,
+		))
 		.load(conn)
 		.await
 }

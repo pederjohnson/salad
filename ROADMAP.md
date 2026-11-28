@@ -17,15 +17,23 @@ Like stated in the README, remember that any feature is available per-role by a 
 ### Login Screen
 
 - Implementation: in progress
-- Reachable at `portal.cometrobotics.org` with no auth token
-- Shown as modal on decorative background
-- Accepts NetID as login info, sends confirmation email with 6-digit code to `<net_id>@utdallas.edu`
+- Reachable at `portal.cometrobotics.org` with HTTP 401 response (no auth token or invalid session)
+- Shown as modal on decorative background, in two steps: NetID, then code
+- Step 1 accepts a NetID and sends a 6-digit code to `<net_id>@utdallas.edu`
+	- The `<input>` accepts only letters and digits, up to 9 characters; anything else typed or pasted is dropped
+	- The backend still accepts any case and surrounding whitespace, and normalizes to lowercase
+	- The response is the same whether or not the NetID is a member, so the screen can't be used to find out who is in the club. The screen always moves on to step 2
+	- Asking again within 60 seconds keeps the pending code instead of sending a new one
 	- Frontend: not started
-	- Backend: in progress (`POST /api/auth/code` does not send an email)
-- Accepts 6-digit code and gives auth token to browser
+	- Backend: in progress (`POST /api/auth/code` stores the code but does not send an email)
+- Step 2 accepts the 6-digit code and gives an auth token to the browser
+	- A code lasts 10 minutes and allows 5 wrong guesses; after that, the member goes back to step 1
+	- A wrong, expired or used-up code all answer 401 with the same message
+	- The token lasts 14 days and is sent as `Authorization: Bearer <token>` on every later request
 	- Frontend: not started
 	- Backend: done (as `POST /api/auth/verify`)
 - Accepts any 6-digit code for debug builds
+	- The server logs a warning at startup; a debug build must never be deployed
 	- Backend: done (through `ACCEPT_ANY_CODE` in src/api/auth.rs)
 
 ## General Member
@@ -33,21 +41,23 @@ Like stated in the README, remember that any feature is available per-role by a 
 ### Main Dashboard
 
 - Implementation: not started
-- Reachable at `portal.cometrobotics.org`
-- Allows roles to have "dashboard features" for quick insights, pressing actions, etc.
+- Reachable at `portal.cometrobotics.org` when signed in; the landing page after signing in
+- Shown as main content, as a grid of cards
+- Each role can add "dashboard features" for quick insights, pressing actions, etc.
+	- TO DO: decide the first cards
 
 ### User Menu
 
 - Implementation: in progress
-- Reachable by clicking right-most button of nav menu
-- Shown as drop-down menu of button
+- Reachable by clicking the right-most button of the nav bar, on every signed-in page
+- Shown as drop-down menu of that button
 - Greets user by name
 	- Frontend: not started
 	- Backend: done (as `GET /api/auth/me`)
-- User role menu item
+- Shows the user's role (member/lead/officer)
 	- Frontend: not started
 	- Backend: done (as `GET /api/auth/me`)
-- "Log Out" menu item
+- "Log Out" menu item ends the session on this device only and returns to the Login Screen
 	- Frontend: not started
 	- Backend: done (as `POST /api/auth/logout`)
 
@@ -58,51 +68,83 @@ Like stated in the README, remember that any feature is available per-role by a 
 - Implementation: in progress
 - Reachable by clicking "Members" in nav bar
 - Shown as main content in table form
-	- Columns: NetID, name (first + last), paid dues for current semester, role
+	- Columns: NetID, name first name, last name, paid dues for current term, role
 	- As applicable, columns can be sorted or filtered by clicking on the header row
 	- Above the header row is a "New" button, a text search box, and buttons for filtering/sorting when not related to a column
 	- Filtering/sorting are done client-side whenever possible
-- Displays all members listed in our database
+- Displays every member in the database, active or not, in one request
+	- About 600 members is about 70 KB, so no paging is needed
+	- Sorted by date joined, newest first, until the user picks another sort
 	- Frontend: not started
 	- Backend: done (as `GET /api/members`)
 - Sort by NetID
 	- Frontend: not started
-- Sort by Name (first or last)
+- Sort by name (first or last)
 	- Frontend: not started
 - Filter by paid status
 	- Frontend: not started
 - Filter by whether they've been active in any events this semester
 	- Frontend: not started
-	- Backend: not started
+	- Backend: not started (needs an events/attendance schema that doesn't exist yet)
 - Fuzzy search NetID and name
 	- Frontend: not started
-- "New" button launches a new member modal
+- Clicking a row opens that member's Member Modal
 	- Frontend: not started
-	- Backend: not started
-	- TO DO: "new member modal" feature not specified!
+- "New" button launches a New Member Modal
+	- Frontend: not started
 
 ### Member Modal
 
 - Implementation: in progress
-- Reachable by clicking on a row in a members list table
+- Reachable by clicking on a row in a members list table, or by creating a member in the New Member Modal
 - Shown as modal above members table
 - Displays:
-	- Every field of the member (as stored in database)
+	- Every field of the member (as stored in database): NetID, name, date joined, major, Comet Card ID, Discord ID
 	- Their role (and project if lead)
-	- Past terms paid for
-	- A summary of past payments they have made (currently just term payments)
+	- Past terms paid for, newest first
+	- A summary of past payments they have made, newest first (currently just term payments: time, amount, method)
 	- Frontend: not started
 	- Backend: done (as `GET /api/members/{net_id}`)
-- Can perform edits of NetID, name, major, and Comet Card ID
+- Can edit NetID, first name, last name, major and Comet Card ID
+	- Fields are text inputs filled with the current values; only the changed fields are sent
+	- Clearing major or Comet Card ID empties it. Names can't be emptied
+	- A new NetID carries over to the member's role, payments and sessions
+	- Errors (taken NetID or card, malformed values, no such major) are shown next to the offending field, and nothing is saved
 	- Frontend: not started
 	- Backend: done (as `PATCH /api/members/{net_id}`)
+- Role is shown but not edited here; a link takes the user to the Staff & Projects Panel
+	- Frontend: not started
+- Discord ID is shown but not edited here; it's meant to be set by a Discord bot
+	- Backend: not started
+
+### New Member Modal
+
+- Implementation: not started
+- Reachable by clicking "New" above a members list table
+- Shown as modal above members table, in the same frame as the Member Modal
+- Editable fields matching `NewMember` in src/domain/members.rs: NetID, first name, last name, major (optional)
+	- Major is chosen from a drop-down of existing majors, not typed
+	- Frontend: not started
+	- Backend: not started (expect `GET /api/majors`)
+- "Create" button submits the fields
+	- Frontend: not started
+	- Backend: not started (expect `POST /api/members`, responding 201 with the same body as `GET /api/members/{net_id}`)
+- Errors (taken NetID, malformed NetID, empty name) are shown next to the offending field, and the modal stays open with the entered values
+	- Frontend: not started
+	- Backend: done (through `constraint_message` in src/api/error.rs)
+- On success, the modal becomes the new member's Member Modal without closing, and the new member appears in the table behind it
+	- Uses the 201 response body, so no second request is needed
+	- Frontend: not started
+- Closing the modal with unsaved fields asks for confirmation
+	- Frontend: not started
 
 ### Staff & Projects Panel
 
 - Implementation: not started
-- Reachable by clicking "Staff & Projects" in nav bar
-- TO DO: describe this more, later
-- Changing role and submitting adds/removes/updates the row in the database.
+- Reachable by clicking "Staff & Projects" in nav bar, or from the role in a Member Modal
+- Shown as main content
+	- TO DO: decide the layout (for example, a table of staff and a table of projects side by side)
+- Lists every officer and every lead with their project
 	- Frontend: not started
 	- Backend: not started (expect `POST /api/staff/{net_id}`)
 
@@ -110,11 +152,13 @@ Like stated in the README, remember that any feature is available per-role by a 
 
 - Implementation: not started
 - Reachable by clicking "Terms" in nav bar
-- Shown as main content in table form
+- Shown as main content in table form, newest term first
 - Columns: Semester, Effective, Normal Fee, Due, Late Fee. Fees are converted from integer cents to decimal USD.
+	- Due and Late Fee are both empty or both filled
 	- Frontend: not started
 	- Backend: not started (expect `GET /api/terms`)
 - Extra column "Payments" that displays how many payments happened in that term's payment window
+	- The window runs from the term's effective date until the next term's effective date (or forever, for the newest term), the same rule that decides "paid" in the members list
 	- Frontend: not started
 	- Backend: not started (expect `GET /api/terms`)
 - Last row has a "New" button:
@@ -123,6 +167,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- Clicking either creates the new term or saves the modified term
 	- Successful or cancelled edit reverts button back to "New"
 	- Frontend: not started
+	- Backend: not started (expect `POST /api/terms` and `PATCH /api/terms/{semester}`)
 - Rows can be edited by clicking on a cell:
 	- Text input for semester name
 	- Date inputs for dates
@@ -131,6 +176,12 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- "Cancel" button takes place of cell under "Payments"
 	- Works without backend
 	- Frontend: not started
+- Changing a term's effective date moves payments between terms, since payments belong to a term by date, not by link
+	- This changes "paid" in the members list and the Payments column
+	- TO DO: decide whether to block this for terms that already have payments, or only warn
 - The edited row communicates all constraints in the SQL table for terms. Happens after pressing "Confirm" (client-side, interrupts request) and after receiving an error message (just to be safe).
+	- Semester is "Fall" or "Spring" and a year, like "Fall 2026", and is unique
+	- Effective date is unique, and before the due date
+	- Normal fee is at least $0.00; late fee is at least the normal fee
 	- Frontend: not started
 	- Backend: not started (requires adding to `constraint_message` in src/api/error.rs)
