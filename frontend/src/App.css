@@ -1,0 +1,136 @@
+:root {
+	--bg: #f7f8f5;
+	--fg: #1d2420;
+	--muted: #5b675f;
+	--accent: #bf1e2e; /* the red in public/logo_square.svg */
+	--accent-fg: #ffffff;
+	--card: #ffffff;
+	--border: #dde3dc;
+	color-scheme: light;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font-family:
+		system-ui,
+		-apple-system,
+		sans-serif;
+	line-height: 1.5;
+}
+
+.topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.75rem 1.5rem;
+	background: var(--card);
+	border-bottom: 1px solid var(--border);
+}
+
+.brand {
+	color: var(--fg);
+	font-weight: 700;
+	font-size: 1.15rem;
+	text-decoration: none;
+}
+
+nav {
+	display: flex;
+	gap: 0.25rem;
+}
+
+nav > a {
+	padding: 0.4rem 0.75rem;
+	border-radius: 0.5rem;
+	color: var(--accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+nav > a:hover {
+	background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+main {
+	max-width: 48rem;
+	margin: 0 auto;
+	padding: 2.5rem 1.5rem;
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 1rem;
+	margin-top: 2rem;
+}
+
+.card {
+	display: block;
+	padding: 1.25rem;
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: 0.75rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.card:hover {
+	border-color: var(--accent);
+}
+
+.card h2 {
+	margin: 0 0 0.25rem;
+	font-size: 1.1rem;
+}
+
+.card p {
+	margin: 0;
+}
+
+label {
+	font-weight: bold;
+}
+
+input {
+	padding: 0.55rem 0.75rem;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	font: inherit;
+}
+
+button {
+	padding: 0.55rem 1rem;
+	border: none;
+	border-radius: 0.5rem;
+	background: var(--accent);
+	color: var(--accent-fg);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+	outline: 3px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.error {
+	color: #8a2a20;
+}

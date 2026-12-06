@@ -1,0 +1,71 @@
+/* An invisible input over two groups of joined boxes */
+
+.otp {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	width: fit-content;
+	margin: 0 auto;
+}
+
+.otp-input {
+	position: absolute;
+	inset: 0;
+	/* Above the slots, so clicks focus it */
+	z-index: 2;
+	width: 100%;
+	opacity: 0;
+	cursor: text;
+}
+
+.otp-group {
+	display: flex;
+}
+
+.otp-slot {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border: 1px solid var(--border);
+	border-left-width: 0;
+	font-size: 1.1rem;
+	transition: box-shadow 150ms;
+}
+
+.otp-slot:first-child {
+	border-left-width: 1px;
+	border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.otp-slot:last-child {
+	border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.otp-slot.active {
+	z-index: 1;
+	box-shadow: 0 0 0 2px var(--accent);
+}
+
+.otp-separator {
+	width: 0.6rem;
+	height: 2px;
+	background: var(--muted);
+	border-radius: 1px;
+}
+
+.otp-caret {
+	position: absolute;
+	width: 1px;
+	height: 1.1rem;
+	background: var(--fg);
+	animation: otp-blink 1s step-end infinite;
+}
+
+@keyframes otp-blink {
+	50% {
+		opacity: 0;
+	}
+}

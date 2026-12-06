@@ -1,0 +1,22 @@
+/* RolePill: grey for members, blue for leads, red for officers */
+
+.pill {
+	display: inline-block;
+	padding: 0.1rem 0.6rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	font-weight: 600;
+	white-space: nowrap;
+	background: #e9ecef;
+	color: #495057;
+}
+
+.pill.lead {
+	background: #dbe7fb;
+	color: #1c4f9c;
+}
+
+.pill.officer {
+	background: color-mix(in srgb, var(--accent) 12%, white);
+	color: var(--accent);
+}

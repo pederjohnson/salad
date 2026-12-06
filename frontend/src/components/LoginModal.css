@@ -1,0 +1,61 @@
+/* The Login Screen */
+
+.login-backdrop {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	padding: 1rem;
+	background: linear-gradient(135deg, #7a131d, var(--accent) 50%, #f2c9cd);
+}
+
+/* LoginModal sets the height to match .modal-content, and this animates it.
+   Clip rather than hide the overflow: a hidden box can still scroll, and
+   focusing the code boxes mid-animation would scroll the top out of view. */
+.modal {
+	width: 100%;
+	max-width: 24rem;
+	overflow: clip;
+	background: var(--card);
+	border-radius: 0.75rem;
+	box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.modal {
+		transition:
+			width 200ms ease,
+			height 200ms ease;
+	}
+}
+
+.modal-content {
+	padding: 1.5rem;
+}
+
+/* The logo to the left of the heading */
+.modal-header {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.modal-header img {
+	height: 2.5rem;
+}
+
+.modal h1 {
+	margin: 0;
+	font-size: 1.4rem;
+}
+
+/* Space out everything below the header */
+.modal-header ~ * {
+	margin-top: 1.5rem;
+	margin-bottom: 0;
+}
+
+.modal form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}

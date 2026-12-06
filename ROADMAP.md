@@ -24,13 +24,13 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- The backend still accepts any case and surrounding whitespace, and normalizes to lowercase
 	- The response is the same whether or not the NetID is a member, so the screen can't be used to find out who is in the club. The screen always moves on to step 2
 	- Asking again within 60 seconds keeps the pending code instead of sending a new one
-	- Frontend: not started
+	- Frontend: done (src/components/LoginModal.tsx)
 	- Backend: in progress (`POST /api/auth/code` stores the code but does not send an email)
 - Step 2 accepts the 6-digit code and gives an auth token to the browser
 	- A code lasts 10 minutes and allows 5 wrong guesses; after that, the member goes back to step 1
 	- A wrong, expired or used-up code all answer 401 with the same message
 	- The token lasts 14 days and is sent as `Authorization: Bearer <token>` on every later request
-	- Frontend: not started
+	- Frontend: done (token kept in localStorage by src/lib/api.ts)
 	- Backend: done (as `POST /api/auth/verify`)
 - Accepts any 6-digit code for debug builds
 	- The server logs a warning at startup; a debug build must never be deployed
@@ -40,7 +40,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 
 ### Main Dashboard
 
-- Implementation: not started
+- Implementation: in progress (src/routes/index.tsx greets the user; no real cards yet)
 - Reachable at `portal.cometrobotics.org` when signed in; the landing page after signing in
 - Shown as main content, as a grid of cards
 - Each role can add "dashboard features" for quick insights, pressing actions, etc.
@@ -48,17 +48,17 @@ Like stated in the README, remember that any feature is available per-role by a 
 
 ### User Menu
 
-- Implementation: in progress
+- Implementation: done (src/components/UserMenu.tsx)
 - Reachable by clicking the right-most button of the nav bar, on every signed-in page
 - Shown as drop-down menu of that button
 - Greets user by name
-	- Frontend: not started
+	- Frontend: done
 	- Backend: done (as `GET /api/auth/me`)
 - Shows the user's role (member/lead/officer)
-	- Frontend: not started
+	- Frontend: done
 	- Backend: done (as `GET /api/auth/me`)
 - "Log Out" menu item ends the session on this device only and returns to the Login Screen
-	- Frontend: not started
+	- Frontend: done
 	- Backend: done (as `POST /api/auth/logout`)
 
 ## Officer

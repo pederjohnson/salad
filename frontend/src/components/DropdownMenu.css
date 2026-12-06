@@ -1,0 +1,40 @@
+/* DropdownMenu: a popover under its button, one full-width row per MenuItem */
+
+/* DropdownMenu sets --anchor to a name unique to each menu */
+.dropdown-button {
+	anchor-name: var(--anchor);
+}
+
+.dropdown-menu {
+	position-anchor: var(--anchor);
+	position-area: bottom span-left;
+	min-width: 6rem;
+	margin: 0.25rem 0 0;
+	padding: 0.25rem;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	background: var(--card);
+	box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 12%);
+}
+
+/* The menu is a column only while open; closed popovers stay hidden */
+.dropdown-menu:popover-open {
+	display: flex;
+	flex-direction: column;
+}
+
+.menu-item {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.375rem;
+	background: none;
+	color: var(--fg);
+	font-weight: 400;
+	text-align: left;
+}
+
+.menu-item:hover {
+	background: color-mix(in srgb, var(--accent) 10%, transparent);
+}

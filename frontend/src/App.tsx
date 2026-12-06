@@ -1,0 +1,86 @@
+import { Title } from "@solidjs/meta";
+import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
+import LoginModal from "./components/LoginModal";
+import UserMenu from "./components/UserMenu";
+import {
+	api,
+	ApiError,
+	onUnauthorized,
+	storedToken,
+	storeToken,
+} from "./lib/api";
+import { type Me, SessionContext } from "./lib/session";
+import { paths, Router } from "./router";
+import "./App.css";
+
+export default function App() {
+	const [token, setToken] = createSignal(storedToken());
+	// Any 401 means the session is gone, so show the Login Screen.
+	onUnauthorized(() => setToken(null));
+
+	// The signed-in user, or null to show the Login Screen. Asked again
+	// whenever the token changes.
+	const me = createMemo(async () => {
+		if (!token()) return null;
+		try {
+			return await api<Me>("/auth/me");
+		} catch (e) {
+			if (e instanceof ApiError && e.status === 401) return null;
+			throw e;
+		}
+	});
+
+	const signIn = (newToken: string) => {
+		storeToken(newToken);
+		setToken(newToken);
+	};
+
+	// Ends the session on this device. Signed out locally even if the request
+	// fails, since the user asked to leave.
+	const signOut = async () => {
+		try {
+			await api("/auth/logout", { method: "POST" });
+		} finally {
+			storeToken(null);
+			setToken(null);
+		}
+	};
+
+	return (
+		<Router>
+			{(props) => (
+				<Errored
+					fallback={(err, reset) => (
+						<main>
+							<h1>Something went wrong</h1>
+							<p class="muted">{String(err())}</p>
+							<button type="button" onClick={reset}>
+								Try again
+							</button>
+						</main>
+					)}
+				>
+					<Loading fallback={<main class="muted">Loading…</main>}>
+						<Show when={me()} fallback={<LoginModal onSignedIn={signIn} />}>
+							{(user) => (
+								<SessionContext value={{ me: user, signOut }}>
+									<Title>Comet Robotics</Title>
+									<header class="topbar">
+										<a class="brand" href={paths()}>
+											Comet Robotics Club Portal
+										</a>
+										<nav>
+											<a href={paths["my-payments"]()}>Pay Dues</a>
+											<UserMenu />
+										</nav>
+									</header>
+									{props.children}
+								</SessionContext>
+							)}
+						</Show>
+					</Loading>
+				</Errored>
+			)}
+		</Router>
+	);
+}

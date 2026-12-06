@@ -1,0 +1,20 @@
+import { useContext } from "solid-js";
+import { SessionContext } from "../lib/session";
+import { DropdownMenu, MenuItem } from "./DropdownMenu";
+import RolePill from "./RolePill";
+
+/** The right-most nav button: who's signed in, and Log Out. */
+export default function UserMenu() {
+	const session = useContext(SessionContext);
+
+	return (
+		<DropdownMenu label={session.me().first_name}>
+			{/* TO DO: open the user's own member page once it exists. */}
+			<MenuItem>
+				{session.me().first_name} {session.me().last_name}
+				<RolePill role={session.me()} />
+			</MenuItem>
+			<MenuItem onClick={() => void session.signOut()}>Log Out</MenuItem>
+		</DropdownMenu>
+	);
+}
