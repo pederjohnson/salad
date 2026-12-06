@@ -18,8 +18,10 @@ use serde_json::{Value, json};
 
 use super::{AppError, AppState, AuthUser, Db};
 use crate::domain::auth::{self, Role};
+use crate::domain::members;
 
-/// Until sign-in emails are sent, debug builds accept any 6-digit code.
+/// Until sign-in emails are sent, debug builds accept any 6-digit code for
+/// any member, without asking for a code first.
 /// Release builds check the code for real, so nobody can sign in to a
 /// release build until sending is implemented in `send_login_code`.
 const ACCEPT_ANY_CODE: bool = cfg!(debug_assertions);
@@ -47,10 +49,10 @@ pub(super) fn normalize_net_id(raw: &str) -> Result<String, AppError> {
 	}
 }
 
-/// TODO: email `code` to `net_id`@utdallas.edu. Never log the code itself.
+/// TODO: email `code` to `net_id`@utdallas.edu. Never log the code itself once email works.
 fn send_login_code(net_id: &str, _code: &str) {
 	tracing::info!(
-		"not sending sign-in code to {net_id}@utdallas.edu: email isn't set up"
+		"not sending sign-in code {_code} to {net_id}@utdallas.edu: email isn't set up"
 	);
 }
 
@@ -75,7 +77,7 @@ async fn request_code(
 		StatusCode::ACCEPTED,
 		Json(json!({
 			"message": format!(
-				"If {net_id} is a member, a code was sent to {net_id}@utdallas.edu"
+				"A code was sent to {net_id}@utdallas.edu"
 			),
 		})),
 	))
@@ -103,9 +105,13 @@ async fn verify_code(
 		return Err(AppError::BadRequest("The code should be 6 digits"));
 	}
 
-	if !auth::redeem_login_code(&mut conn, &net_id, &code, ACCEPT_ANY_CODE)
-		.await?
-	{
+	// Debug builds skip the code entirely, but still sign in only members.
+	let accepted = if ACCEPT_ANY_CODE {
+		members::member_detail(&mut conn, &net_id).await?.is_some()
+	} else {
+		auth::redeem_login_code(&mut conn, &net_id, &code).await?
+	};
+	if !accepted {
 		return Err(AppError::Unauthorized);
 	}
 	let (token, expires_at) = auth::create_session(&mut conn, &net_id).await?;

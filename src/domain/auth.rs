@@ -30,11 +30,8 @@ mod sql {
 			new_code_hash: Bytea,
 		) -> Bool;
 
-		fn redeem_login_code(
-			member_net_id: Varchar,
-			guess_hash: Bytea,
-			accept_any: Bool,
-		) -> Bool;
+		fn redeem_login_code(member_net_id: Varchar, guess_hash: Bytea)
+		-> Bool;
 	}
 }
 
@@ -57,16 +54,12 @@ pub async fn issue_login_code(
 /// Checks `code` against the pending code for `net_id`. Returns `true` and
 /// uses the code up on a match; a wrong guess counts toward the 5 allowed.
 /// The rules live in the `redeem_login_code` SQL function.
-///
-/// With `accept_any`, any code counts as a match, but a code must still have
-/// been requested. This exists only until emails are actually sent.
 pub async fn redeem_login_code(
 	conn: &mut AsyncPgConnection,
 	net_id: &str,
 	code: &str,
-	accept_any: bool,
 ) -> QueryResult<bool> {
-	diesel::select(sql::redeem_login_code(net_id, sha256(code), accept_any))
+	diesel::select(sql::redeem_login_code(net_id, sha256(code)))
 		.get_result(conn)
 		.await
 }

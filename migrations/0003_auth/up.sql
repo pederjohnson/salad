@@ -56,17 +56,14 @@ $$;
 -- Checks a guess against a member's pending code. A correct guess on an
 -- unexpired code with fewer than 5 wrong guesses uses the code up and returns
 -- true. Anything else counts as a wrong guess and returns false.
---
--- accept_any skips the comparison (a code must still have been requested).
--- It exists only until the app actually emails codes; never pass true then.
-CREATE FUNCTION redeem_login_code(member_net_id VARCHAR, guess_hash BYTEA, accept_any BOOLEAN) RETURNS BOOLEAN
+CREATE FUNCTION redeem_login_code(member_net_id VARCHAR, guess_hash BYTEA) RETURNS BOOLEAN
 LANGUAGE plpgsql VOLATILE AS $$
 BEGIN
 	DELETE FROM login_codes
 	WHERE net_id = member_net_id
 		AND expires_at > now()
 		AND attempts < 5
-		AND (accept_any OR code_hash = guess_hash);
+		AND code_hash = guess_hash;
 	IF FOUND THEN
 		RETURN TRUE;
 	END IF;

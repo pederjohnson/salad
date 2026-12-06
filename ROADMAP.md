@@ -34,6 +34,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- Backend: done (as `POST /api/auth/verify`)
 - Accepts any 6-digit code for debug builds
 	- The server logs a warning at startup; a debug build must never be deployed
+	- Skips the code check entirely, so step 1 isn't needed; only members can sign in
 	- Backend: done (through `ACCEPT_ANY_CODE` in src/api/auth.rs)
 
 ## General Member
