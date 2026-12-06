@@ -1,4 +1,4 @@
-import { CircleUserRound } from "@lucide/solid";
+import { CircleUserRound, LogOut } from "@lucide/solid";
 import { useContext } from "solid-js";
 import { SessionContext } from "../lib/session";
 import { DropdownMenu, MenuItem } from "./DropdownMenu";
@@ -15,7 +15,10 @@ export default function UserMenu() {
 				{session.me().first_name} {session.me().last_name}
 				<RoleBadge role={session.me()} />
 			</MenuItem>
-			<MenuItem onClick={() => void session.signOut()}>Log Out</MenuItem>
+			<MenuItem onClick={() => void session.signOut()}>
+				<LogOut />
+				Log Out
+			</MenuItem>
 		</DropdownMenu>
 	);
 }

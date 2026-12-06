@@ -1,5 +1,6 @@
 import { Title } from "@solidjs/meta";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { IdCard, KeyRound } from "@lucide/solid";
 import { api, ApiError } from "../lib/api";
 import OtpInput from "./OtpInput";
 import "./LoginModal.css";
@@ -90,7 +91,10 @@ export default function LoginModal(props: {
 				void sendCode(netId());
 			}}
 		>
-			<label for="net-id">NetID</label>
+			<label for="net-id">
+				<IdCard />
+				NetID
+			</label>
 			<input
 				id="net-id"
 				autocomplete="username"
@@ -125,7 +129,10 @@ export default function LoginModal(props: {
 				});
 			}}
 		>
-			<label for="code">Verification code</label>
+			<label for="code">
+				<KeyRound />
+				Verification code
+			</label>
 			<OtpInput
 				id="code"
 				value={code()}

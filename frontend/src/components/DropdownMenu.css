@@ -35,6 +35,11 @@
 	text-align: left;
 }
 
+.menu-item svg {
+	width: 1.1rem;
+	height: 1.1rem;
+}
+
 .menu-item:hover {
 	background: color-mix(in srgb, var(--accent) 10%, transparent);
 }

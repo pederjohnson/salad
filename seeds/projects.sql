@@ -6,4 +6,5 @@ INSERT INTO projects VALUES
 ('Plant Combat', NULL, TRUE),
 ('CometRX', NULL, FALSE),
 ('Corporate | Janta', NULL, TRUE),
-('Corporate | TI', NULL, TRUE);
+('Corporate | TI', NULL, TRUE)
+ON CONFLICT DO NOTHING;

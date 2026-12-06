@@ -1,10 +1,11 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import {
-	SortAsc,
-	SortDesc,
 	ArrowUpDown,
+	ArrowUpZA,
+	ArrowDownAZ,
 	TriangleExclamationPoint,
 	BadgeCheck,
+	Funnel,
 } from "@lucide/solid";
 import type { MemberSummary } from "../lib/members";
 import RoleBadge from "./RoleBadge";
@@ -14,6 +15,18 @@ type SortColumn = "net_id" | "first_name" | "last_name";
 /** `null` keeps the order the members came in: newest first. */
 type Sort = { column: SortColumn; descending: boolean } | null;
 type PaidFilter = "all" | "paid" | "unpaid";
+
+/** Clicking the Paid header shows paid only, then unpaid only, then all. */
+function nextPaidFilter(filter: PaidFilter): PaidFilter {
+	return filter === "all" ? "paid" : filter === "paid" ? "unpaid" : "all";
+}
+
+/** The Paid header's name for screen readers, which can't see its icon. */
+const PAID_FILTER_LABEL: Record<PaidFilter, string> = {
+	all: "Paid: showing everyone",
+	paid: "Paid: showing paid only",
+	unpaid: "Paid: showing not paid only",
+};
 
 /** Clicking a header sorts by it ascending, then descending, then not at all. */
 function nextSort(sort: Sort, column: SortColumn): Sort {
@@ -89,12 +102,12 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 				<span aria-hidden="true">
 					{sort()?.column === column ? (
 						sort()?.descending ? (
-							<SortAsc size={20} />
+							<ArrowUpZA />
 						) : (
-							<SortDesc size={20} />
+							<ArrowDownAZ />
 						)
 					) : (
-						<ArrowUpDown size={20} />
+						<ArrowUpDown />
 					)}
 				</span>
 			</button>
@@ -111,15 +124,6 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 					value={search()}
 					onInput={(e) => setSearch(e.currentTarget.value)}
 				/>
-				<select
-					aria-label="Paid dues"
-					value={paid()}
-					onChange={(e) => setPaid(e.currentTarget.value as PaidFilter)}
-				>
-					<option value="all">Paid or not</option>
-					<option value="paid">Paid</option>
-					<option value="unpaid">Not paid</option>
-				</select>
 			</div>
 			<p class="muted">
 				Showing {rows().length} of {props.members.length} members
@@ -133,7 +137,7 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 						<col style={{ width: "18%" }} />
 						<col />
 						<col />
-						<col style={{ width: "3.5rem" }} />
+						<col style={{ width: "5rem" }} />
 						<col style={{ width: "6.75rem" }} />
 					</colgroup>
 					<thead>
@@ -141,7 +145,27 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 							{header("net_id", "NetID")}
 							{header("first_name", "First name")}
 							{header("last_name", "Last name")}
-							<th>Paid</th>
+							<th>
+								{/* A filter, not a sort, but styled like the sort headers */}
+								<button
+									type="button"
+									class="sort-button"
+									aria-label={PAID_FILTER_LABEL[paid()]}
+									title={PAID_FILTER_LABEL[paid()]}
+									onClick={() => setPaid(nextPaidFilter)}
+								>
+									Paid
+									<span aria-hidden="true">
+										{paid() === "paid" ? (
+											<BadgeCheck />
+										) : paid() === "unpaid" ? (
+											<TriangleExclamationPoint />
+										) : (
+											<Funnel />
+										)}
+									</span>
+								</button>
+							</th>
 							<th>Role</th>
 						</tr>
 					</thead>

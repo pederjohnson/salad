@@ -59,3 +59,15 @@
 	flex-direction: column;
 	gap: 0.75rem;
 }
+
+/* The icon before each field's name */
+.modal label {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.modal label svg {
+	width: 1.1rem;
+	height: 1.1rem;
+}

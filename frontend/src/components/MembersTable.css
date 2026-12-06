@@ -11,14 +11,6 @@
 	min-width: 12rem;
 }
 
-.members-toolbar select {
-	padding: 0.55rem 0.75rem;
-	border: 1px solid var(--border);
-	border-radius: 0.5rem;
-	background: var(--card);
-	font: inherit;
-}
-
 /* Rounds the table's corners and scrolls it sideways on narrow screens */
 .table-frame {
 	overflow-x: auto;
@@ -75,6 +67,12 @@
    instead of a text line with the icon resting on the baseline. */
 .sort-button span {
 	display: flex;
+}
+
+/* Sort and filter icons in the header */
+.sort-button svg {
+	width: 1.25rem;
+	height: 1.25rem;
 }
 
 /* The usual red focus ring would vanish on the red header */
