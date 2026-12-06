@@ -27,7 +27,7 @@ Project managers and team leads (both referred to as "leads") are responsible fo
 
 - Create events associated with a project
 - Manually check in members (by name, NetID, or card swipe)
-- Produce and display a QR code for check-in 
+- Produce and display a QR code for check-in
 - View a list of all members checked in for an event associated with their respective project
 - View a list of all members who have ever attended an event for their project
 - Verify if the members listed above have paid dues for the relevant semester

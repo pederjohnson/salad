@@ -1,0 +1,113 @@
+/* MembersTable */
+
+.members-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.members-toolbar input {
+	flex: 1;
+	min-width: 12rem;
+}
+
+.members-toolbar select {
+	padding: 0.55rem 0.75rem;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	background: var(--card);
+	font: inherit;
+}
+
+/* Rounds the table's corners and scrolls it sideways on narrow screens */
+.table-frame {
+	overflow-x: auto;
+	border: 1px solid var(--border);
+	border-radius: 0.75rem;
+	background: var(--card);
+}
+
+/* Column widths come from the <colgroup>, not the content, so they stay put
+   while searching. Below min-width the frame scrolls instead of squashing. */
+.members-table {
+	width: 100%;
+	min-width: 40rem;
+	table-layout: fixed;
+	border-collapse: collapse;
+}
+
+/* A name too long for its column ends in "…" */
+.members-table th,
+.members-table td {
+	overflow: hidden;
+	padding: 0.5rem 0.75rem;
+	border-bottom: 1px solid var(--border);
+	text-align: left;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.members-table th {
+	background: var(--accent);
+	color: var(--accent-fg);
+	font-size: 0.85rem;
+}
+
+.members-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.members-table tbody tr:hover {
+	background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.sort-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-weight: inherit;
+}
+
+/* The sort icon's wrapper. As a flex box it's exactly the icon's height,
+   instead of a text line with the icon resting on the baseline. */
+.sort-button span {
+	display: flex;
+}
+
+/* The usual red focus ring would vanish on the red header */
+.sort-button:focus-visible {
+	outline-color: var(--accent-fg);
+}
+
+.paid-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+}
+
+/* The Lucide icon, about 60% of the circle so it has room around it */
+.paid-icon svg {
+	width: 0.9rem;
+	height: 0.9rem;
+}
+
+.paid-icon.paid {
+	background: #dcf3e3;
+	color: #1d7a3a;
+}
+
+.paid-icon.unpaid {
+	background: #fdf0c4;
+	color: #946200;
+}
+
+.empty {
+	margin: 0;
+	padding: 1rem;
+	text-align: center;
+}

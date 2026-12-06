@@ -1,5 +1,6 @@
 import { Title } from "@solidjs/meta";
 import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
+import { BadgeDollarSign, BookUser } from "@lucide/solid";
 import LoginModal from "./components/LoginModal";
 import UserMenu from "./components/UserMenu";
 import {
@@ -67,10 +68,20 @@ export default function App() {
 									<Title>Comet Robotics</Title>
 									<header class="topbar">
 										<a class="brand" href={paths()}>
+											<img src="/logo_square.svg" alt="Comet Robotics" />
 											Comet Robotics Club Portal
 										</a>
 										<nav>
-											<a href={paths["my-payments"]()}>Pay Dues</a>
+											<Show when={user().role === "officer"}>
+												<a href={paths.members()}>
+													<BookUser />
+													Members
+												</a>
+											</Show>
+											<a href={paths["my-payments"]()}>
+												<BadgeDollarSign />
+												Pay Dues
+											</a>
 											<UserMenu />
 										</nav>
 									</header>

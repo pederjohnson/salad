@@ -13,6 +13,7 @@
 		"format:check": "bun fmt --check src vite.config.ts oxlint.config.ts"
 	},
 	"dependencies": {
+		"@lucide/solid": "^1.88.0",
 		"@solidjs/meta": "^2.0.0",
 		"@solidjs/router": "^2.0.0",
 		"@solidjs/web": "^2.0.4",

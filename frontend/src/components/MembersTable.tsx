@@ -1,0 +1,170 @@
+import { createMemo, createSignal, For, Show } from "solid-js";
+import {
+	SortAsc,
+	SortDesc,
+	ArrowUpDown,
+	TriangleExclamationPoint,
+	BadgeCheck,
+} from "@lucide/solid";
+import type { MemberSummary } from "../lib/members";
+import RolePill from "./RolePill";
+import "./MembersTable.css";
+
+type SortColumn = "net_id" | "first_name" | "last_name";
+/** `null` keeps the order the members came in: newest first. */
+type Sort = { column: SortColumn; descending: boolean } | null;
+type PaidFilter = "all" | "paid" | "unpaid";
+
+/** Clicking a header sorts by it ascending, then descending, then not at all. */
+function nextSort(sort: Sort, column: SortColumn): Sort {
+	if (sort?.column !== column) return { column, descending: false };
+	return sort.descending ? null : { column, descending: true };
+}
+
+// Functions, not plain JSX values: a JSX value is a single DOM node, which
+// can only be in one row at a time.
+const PaidIcon = () => (
+	<span class="paid-icon paid" role="img" aria-label="Paid" title="Paid">
+		<BadgeCheck />
+	</span>
+);
+const UnpaidIcon = () => (
+	<span
+		class="paid-icon unpaid"
+		role="img"
+		aria-label="Not paid"
+		title="Not paid"
+	>
+		<TriangleExclamationPoint />
+	</span>
+);
+
+/**
+ * Every member in a table, with search, a paid filter and sortable columns.
+ * All of it runs in the browser, on the list it's given.
+ */
+export default function MembersTable(props: { members: MemberSummary[] }) {
+	const [search, setSearch] = createSignal("");
+	const [paid, setPaid] = createSignal<PaidFilter>("all");
+	const [sort, setSort] = createSignal<Sort>(null);
+
+	const rows = createMemo(() => {
+		// Every word typed must appear in the NetID or a name.
+		const words = search().toLowerCase().split(/\s+/).filter(Boolean);
+		const filter = paid();
+		const matches = props.members.filter(
+			(m) =>
+				(filter === "all" || m.paid === (filter === "paid")) &&
+				words.every((word) =>
+					[m.net_id, m.first_name, m.last_name].some((field) =>
+						field.toLowerCase().includes(word),
+					),
+				),
+		);
+
+		const by = sort();
+		if (!by) return matches;
+		const direction = by.descending ? -1 : 1;
+		return matches.sort(
+			(a, b) => a[by.column].localeCompare(b[by.column]) * direction,
+		);
+	});
+
+	const header = (column: SortColumn, label: string) => (
+		<th
+			aria-sort={
+				sort()?.column === column
+					? sort()?.descending
+						? "descending"
+						: "ascending"
+					: undefined
+			}
+		>
+			<button
+				type="button"
+				class="sort-button"
+				onClick={() => setSort((s) => nextSort(s, column))}
+			>
+				{label}
+				<span aria-hidden="true">
+					{sort()?.column === column ? (
+						sort()?.descending ? (
+							<SortAsc size={20} />
+						) : (
+							<SortDesc size={20} />
+						)
+					) : (
+						<ArrowUpDown size={20} />
+					)}
+				</span>
+			</button>
+		</th>
+	);
+
+	return (
+		<>
+			<div class="members-toolbar">
+				<input
+					type="search"
+					placeholder="Search NetID or name"
+					aria-label="Search NetID or name"
+					value={search()}
+					onInput={(e) => setSearch(e.currentTarget.value)}
+				/>
+				<select
+					aria-label="Paid dues"
+					value={paid()}
+					onChange={(e) => setPaid(e.currentTarget.value as PaidFilter)}
+				>
+					<option value="all">Paid or not</option>
+					<option value="paid">Paid</option>
+					<option value="unpaid">Not paid</option>
+				</select>
+			</div>
+			<p class="muted">
+				Showing {rows().length} of {props.members.length} members
+			</p>
+			<div class="table-frame">
+				<table class="members-table">
+					{/* Fixed widths, so filtering rows never resizes the columns. Paid
+					    and Role are just wide enough for their header, icon or widest
+					    pill, plus padding. The two names split what's left. */}
+					<colgroup>
+						<col style={{ width: "18%" }} />
+						<col />
+						<col />
+						<col style={{ width: "3.5rem" }} />
+						<col style={{ width: "6.75rem" }} />
+					</colgroup>
+					<thead>
+						<tr>
+							{header("net_id", "NetID")}
+							{header("first_name", "First name")}
+							{header("last_name", "Last name")}
+							<th>Paid</th>
+							<th>Role</th>
+						</tr>
+					</thead>
+					<tbody>
+						<For each={rows()}>
+							{(member) => (
+								<tr>
+									<td>{member.net_id}</td>
+									<td>{member.first_name}</td>
+									<td>{member.last_name}</td>
+									<td>{member.paid ? <PaidIcon /> : <UnpaidIcon />}</td>
+									<td>
+										<RolePill role={member} />
+									</td>
+								</tr>
+							)}
+						</For>
+					</tbody>
+				</table>
+				<Show when={rows().length === 0}>
+					<p class="muted empty">No members match.</p>
+				</Show>
+			</div>
+		</>
+	);
+}

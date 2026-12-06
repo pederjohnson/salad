@@ -1,19 +1,28 @@
 /* RolePill: grey for members, blue for leads, red for officers */
 
 .pill {
-	display: inline-block;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
 	padding: 0.1rem 0.6rem;
 	border-radius: 999px;
 	font-size: 0.8rem;
 	font-weight: 600;
 	white-space: nowrap;
+	text-transform: capitalize;
 	background: #e9ecef;
 	color: #495057;
 }
 
+/* The lead's shield or the officer's star, about the height of the text */
+.pill svg {
+	width: 0.85rem;
+	height: 0.85rem;
+}
+
 .pill.lead {
-	background: #dbe7fb;
-	color: #1c4f9c;
+	background: color-mix(in srgb, #206694 12%, white);
+	color: #206694;
 }
 
 .pill.officer {

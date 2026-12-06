@@ -76,19 +76,19 @@ Like stated in the README, remember that any feature is available per-role by a 
 - Displays every member in the database, active or not, in one request
 	- About 600 members is about 70 KB, so no paging is needed
 	- Sorted by date joined, newest first, until the user picks another sort
-	- Frontend: not started
+	- Frontend: done (src/routes/members.tsx, table in src/components/MembersTable.tsx)
 	- Backend: done (as `GET /api/members`)
 - Sort by NetID
-	- Frontend: not started
+	- Frontend: done (click the header: ascending, descending, then back to date joined)
 - Sort by name (first or last)
-	- Frontend: not started
+	- Frontend: done
 - Filter by paid status
-	- Frontend: not started
+	- Frontend: done (a select next to the search box)
 - Filter by whether they've been active in any events this semester
 	- Frontend: not started
 	- Backend: not started (needs an events/attendance schema that doesn't exist yet)
 - Fuzzy search NetID and name
-	- Frontend: not started
+	- Frontend: in progress (every typed word must appear in the NetID or a name; no typo tolerance yet)
 - Clicking a row opens that member's Member Modal
 	- Frontend: not started
 - "New" button launches a New Member Modal

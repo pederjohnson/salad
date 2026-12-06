@@ -12,7 +12,13 @@ import "./DropdownMenu.css";
  * </DropdownMenu>
  * ```
  */
-export function DropdownMenu(props: ParentProps<{ label: JSX.Element }>) {
+export function DropdownMenu(
+	props: ParentProps<{
+		label: JSX.Element;
+		/** Names the button for screen readers when `label` is only an icon. */
+		ariaLabel?: string;
+	}>,
+) {
 	const id = createUniqueId();
 	// Ties the menu's position to its own button, so menus don't collide.
 	const anchor = `--menu-${id.replace(/[^\w-]/g, "")}`;
@@ -23,6 +29,7 @@ export function DropdownMenu(props: ParentProps<{ label: JSX.Element }>) {
 				type="button"
 				class="dropdown-button"
 				popovertarget={id}
+				aria-label={props.ariaLabel}
 				style={{ "--anchor": anchor }}
 			>
 				{props.label}

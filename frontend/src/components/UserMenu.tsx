@@ -1,3 +1,4 @@
+import { CircleUserRound } from "@lucide/solid";
 import { useContext } from "solid-js";
 import { SessionContext } from "../lib/session";
 import { DropdownMenu, MenuItem } from "./DropdownMenu";
@@ -8,7 +9,7 @@ export default function UserMenu() {
 	const session = useContext(SessionContext);
 
 	return (
-		<DropdownMenu label={session.me().first_name}>
+		<DropdownMenu label={<CircleUserRound />} ariaLabel="Account">
 			{/* TO DO: open the user's own member page once it exists. */}
 			<MenuItem>
 				{session.me().first_name} {session.me().last_name}

@@ -34,10 +34,19 @@ body {
 }
 
 .brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
 	color: var(--fg);
 	font-weight: 700;
 	font-size: 1.15rem;
 	text-decoration: none;
+}
+
+/* As tall as it can be without making the top bar taller: the nav buttons
+   set the bar's height, at 2.6rem */
+.brand img {
+	height: 2.5rem;
 }
 
 nav {
@@ -46,6 +55,9 @@ nav {
 }
 
 nav > a {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
 	padding: 0.4rem 0.75rem;
 	border-radius: 0.5rem;
 	color: var(--accent);
@@ -57,10 +69,32 @@ nav > a:hover {
 	background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
+nav svg {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+/* The account button holds only an icon, so it's square: the icon plus the
+   button's usual 0.55rem padding, the same height as before */
+nav .dropdown-button {
+	display: flex;
+	padding: 0.55rem;
+}
+
+nav .dropdown-button svg {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
 main {
 	max-width: 48rem;
 	margin: 0 auto;
 	padding: 2.5rem 1.5rem;
+}
+
+/* For pages built around a wide table */
+main.wide {
+	max-width: 64rem;
 }
 
 .muted {
