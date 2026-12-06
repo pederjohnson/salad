@@ -142,11 +142,29 @@ Like stated in the README, remember that any feature is available per-role by a 
 
 - Implementation: not started
 - Reachable by clicking "Staff & Projects" in nav bar, or from the role in a Member Modal
-- Shown as main content
-	- TO DO: decide the layout (for example, a table of staff and a table of projects side by side)
-- Lists every officer and every lead with their project
+- Shown as main content in table form
+	- Columns: NetID, name
+	- Rows are grouped under a sub-header row per group: Officers first, then every active project (even with no leads), then every inactive project, greyed out
+	- Each sub-header shows the group's name and how many people are in it ("No leads" for an empty project)
+- Lists every officer and every lead under their project
 	- Frontend: not started
-	- Backend: not started (expect `POST /api/staff/{net_id}`)
+	- Backend: not started
+- Each member row has a handle button
+	- Clicking it opens a menu: "Move to" (Officers or any active project) and "Remove from staff"
+	- An officer can't move or remove themself out of Officers. Ensure this is enforced in the backend! Have the frontend communicate this error.
+	- Frontend: not started
+	- Backend: not started
+- Each project sub-header has a handle button (Officers has none)
+	- Clicking it opens a menu: "Rename project" (inline text input; can't be empty or match another project) and "Mark inactive" / "Mark active"
+	- A project with leads can't be marked inactive. The menu says "To confirm de-activating this project, remove all leads."
+	- A renamed project keeps its leads (`staff.project` follows the rename)
+	- Frontend: not started
+	- Backend: not started
+- Officers and each active project's sub-header have a "+" button to add a staff member to that group
+	- Opens an inline NetID input that accepts only letters and digits, up to 9 characters
+	- A NetID already on staff is rejected with the group they're in; they're moved with their row's menu instead
+	- Frontend: not started
+	- Backend: not started
 
 ### Terms Table
 
