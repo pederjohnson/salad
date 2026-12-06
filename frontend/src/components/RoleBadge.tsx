@@ -1,15 +1,15 @@
 import { Shield, Star } from "@lucide/solid";
 import { Show } from "solid-js";
 import type { Role } from "../lib/session";
-import "./RolePill.css";
+import "./RoleBadge.css";
 
 /**
- * A small pill naming a role, colored by the role: see RolePill.css. Leads
+ * A small badge naming a role, colored by the role: see RoleBadge.css. Leads
  * get a shield before the name, officers a star.
  */
-export default function RolePill(props: { role: Role }) {
+export default function RoleBadge(props: { role: Role }) {
 	return (
-		<span class={["pill", props.role.role]}>
+		<span class={["role-badge", props.role.role]}>
 			<Show when={props.role.role === "lead"}>
 				<Shield />
 			</Show>

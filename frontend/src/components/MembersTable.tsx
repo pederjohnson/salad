@@ -7,7 +7,7 @@ import {
 	BadgeCheck,
 } from "@lucide/solid";
 import type { MemberSummary } from "../lib/members";
-import RolePill from "./RolePill";
+import RoleBadge from "./RoleBadge";
 import "./MembersTable.css";
 
 type SortColumn = "net_id" | "first_name" | "last_name";
@@ -128,7 +128,7 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 				<table class="members-table">
 					{/* Fixed widths, so filtering rows never resizes the columns. Paid
 					    and Role are just wide enough for their header, icon or widest
-					    pill, plus padding. The two names split what's left. */}
+					    badge, plus padding. The two names split what's left. */}
 					<colgroup>
 						<col style={{ width: "18%" }} />
 						<col />
@@ -154,7 +154,7 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 									<td>{member.last_name}</td>
 									<td>{member.paid ? <PaidIcon /> : <UnpaidIcon />}</td>
 									<td>
-										<RolePill role={member} />
+										<RoleBadge role={member} />
 									</td>
 								</tr>
 							)}
