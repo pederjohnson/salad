@@ -1,7 +1,7 @@
 import { Title } from "@solidjs/meta";
 import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
 import { BadgeDollarSign, BookUser } from "@lucide/solid";
-import LoginModal from "./components/LoginModal";
+import SignInModal from "./components/SignInModal";
 import UserMenu from "./components/UserMenu";
 import {
 	api,
@@ -16,10 +16,10 @@ import "./App.css";
 
 export default function App() {
 	const [token, setToken] = createSignal(storedToken());
-	// Any 401 means the session is gone, so show the Login Screen.
+	// Any 401 means the session is gone, so show the Sign-In Screen.
 	onUnauthorized(() => setToken(null));
 
-	// The signed-in user, or null to show the Login Screen. Asked again
+	// The signed-in user, or null to show the Sign-In Screen. Asked again
 	// whenever the token changes.
 	const me = createMemo(async () => {
 		if (!token()) return null;
@@ -40,7 +40,7 @@ export default function App() {
 	// fails, since the user asked to leave.
 	const signOut = async () => {
 		try {
-			await api("/auth/logout", { method: "POST" });
+			await api("/auth/signout", { method: "POST" });
 		} finally {
 			storeToken(null);
 			setToken(null);
@@ -62,7 +62,7 @@ export default function App() {
 					)}
 				>
 					<Loading fallback={<main class="muted">Loading…</main>}>
-						<Show when={me()} fallback={<LoginModal onSignedIn={signIn} />}>
+						<Show when={me()} fallback={<SignInModal onSignedIn={signIn} />}>
 							{(user) => (
 								<SessionContext value={{ me: user, signOut }}>
 									<Title>Comet Robotics</Title>

@@ -8,7 +8,7 @@ import "./DropdownMenu.css";
  *
  * ```tsx
  * <DropdownMenu label="Peder">
- *   <MenuItem onClick={signOut}>Log Out</MenuItem>
+ *   <MenuItem onClick={signOut}>Sign Out</MenuItem>
  * </DropdownMenu>
  * ```
  */

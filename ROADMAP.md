@@ -14,7 +14,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 
 ## Signed Out
 
-### Login Screen
+### Sign-In Screen
 
 - Implementation: in progress
 - Reachable at `portal.cometrobotics.org` with HTTP 401 response (no auth token or invalid session)
@@ -24,7 +24,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- The backend still accepts any case and surrounding whitespace, and normalizes to lowercase
 	- The response is the same whether or not the NetID is a member, so the screen can't be used to find out who is in the club. The screen always moves on to step 2
 	- Asking again within 60 seconds keeps the pending code instead of sending a new one
-	- Frontend: done (src/components/LoginModal.tsx)
+	- Frontend: done (src/components/SignInModal.tsx)
 	- Backend: in progress (`POST /api/auth/code` stores the code but does not send an email)
 - Step 2 accepts the 6-digit code and gives an auth token to the browser
 	- A code lasts 10 minutes and allows 5 wrong guesses; after that, the member goes back to step 1
@@ -58,9 +58,9 @@ Like stated in the README, remember that any feature is available per-role by a 
 - Shows the user's role (member/lead/officer)
 	- Frontend: done
 	- Backend: done (as `GET /api/auth/me`)
-- "Log Out" menu item ends the session on this device only and returns to the Login Screen
+- "Sign Out" menu item ends the session on this device only and returns to the Sign-In Screen
 	- Frontend: done
-	- Backend: done (as `POST /api/auth/logout`)
+	- Backend: done (as `POST /api/auth/signout`)
 
 ## Officer
 

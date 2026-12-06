@@ -4,7 +4,7 @@ import { SessionContext } from "../lib/session";
 import { DropdownMenu, MenuItem } from "./DropdownMenu";
 import RoleBadge from "./RoleBadge";
 
-/** The right-most nav button: who's signed in, and Log Out. */
+/** The right-most nav button: who's signed in, and Sign Out. */
 export default function UserMenu() {
 	const session = useContext(SessionContext);
 
@@ -17,7 +17,7 @@ export default function UserMenu() {
 			</MenuItem>
 			<MenuItem onClick={() => void session.signOut()}>
 				<LogOut />
-				Log Out
+				Sign Out
 			</MenuItem>
 		</DropdownMenu>
 	);

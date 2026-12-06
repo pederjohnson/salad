@@ -1,6 +1,6 @@
-/* The Login Screen */
+/* The Sign-In Screen */
 
-.login-backdrop {
+.sign-in-backdrop {
 	display: grid;
 	place-items: center;
 	min-height: 100vh;
@@ -8,7 +8,7 @@
 	background: linear-gradient(135deg, #7a131d, var(--accent) 50%, #f2c9cd);
 }
 
-/* LoginModal sets the height to match .modal-content, and this animates it.
+/* SignInModal sets the height to match .modal-content, and this animates it.
    Clip rather than hide the overflow: a hidden box can still scroll, and
    focusing the code boxes mid-animation would scroll the top out of view. */
 .modal {

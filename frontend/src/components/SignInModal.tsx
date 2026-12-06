@@ -3,13 +3,13 @@ import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import { IdCard, KeyRound } from "@lucide/solid";
 import { api, ApiError } from "../lib/api";
 import OtpInput from "./OtpInput";
-import "./LoginModal.css";
+import "./SignInModal.css";
 
 /**
- * The Login Screen: a NetID, then the 6-digit code emailed to that NetID.
+ * The Sign-In Screen: a NetID, then the 6-digit code emailed to that NetID.
  * Calls `onSignedIn` with the session token.
  */
-export default function LoginModal(props: {
+export default function SignInModal(props: {
 	onSignedIn: (token: string) => void;
 }) {
 	// Whether a code was sent for the NetID in the box, which shows the code
@@ -163,18 +163,18 @@ export default function LoginModal(props: {
 	});
 
 	return (
-		<div class="login-backdrop">
+		<div class="sign-in-backdrop">
 			<Title>Sign in | Comet Robotics</Title>
 			<div
 				class="modal"
 				role="dialog"
-				aria-labelledby="login-title"
+				aria-labelledby="sign-in-title"
 				style={{ height: height() === undefined ? undefined : `${height()}px` }}
 			>
 				<div class="modal-content" ref={content}>
 					<header class="modal-header">
 						<img src="/logo_square.svg" alt="Comet Robotics" />
-						<h1 id="login-title">Sign in</h1>
+						<h1 id="sign-in-title">Sign in</h1>
 					</header>
 					{netIdForm}
 					<Show when={codeSent()}>{codeForm}</Show>

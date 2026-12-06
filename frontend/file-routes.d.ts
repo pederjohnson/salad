@@ -2,148 +2,98 @@
 // Regenerated whenever a route file is added, changed or removed.
 
 declare module "virtual:file-routes" {
-	/** A code-split ref: the delivery adapter emits it as a dynamic import. */
-	export interface FileRouteLazyRef<M = Record<string, unknown>> {
-		src: string;
-		import(): Promise<M>;
-	}
+  /** A code-split ref: the delivery adapter emits it as a dynamic import. */
+  export interface FileRouteLazyRef<M = Record<string, unknown>> {
+    src: string;
+    import(): Promise<M>;
+  }
 
-	/** An eager ref: its picked exports are imported statically. */
-	export interface FileRouteEagerRef<M = Record<string, unknown>> {
-		/** The source module path — present when the convention emitted the ref lazy and `codeSplitting: false` delivered it eagerly. */
-		src?: string;
-		require(): M;
-	}
+  /** An eager ref: its picked exports are imported statically. */
+  export interface FileRouteEagerRef<M = Record<string, unknown>> {
+    /** The source module path — present when the convention emitted the ref lazy and `codeSplitting: false` delivered it eagerly. */
+    src?: string;
+    require(): M;
+  }
 
-	/** A flat entry of the route manifest. */
-	export interface FileRouteEntry {
-		path: string;
-		page?: boolean;
-		/** The page component is a server function; its `$component` is delivered eagerly. */
-		server?: boolean;
-		$component?: FileRouteLazyRef<any> | FileRouteEagerRef<any>;
-		$$route?: FileRouteEagerRef<any>;
-		[key: string]: unknown;
-	}
+  /** A flat entry of the route manifest. */
+  export interface FileRouteEntry {
+    path: string;
+    page?: boolean;
+    /** The page component is a server function; its `$component` is delivered eagerly. */
+    server?: boolean;
+    $component?: FileRouteLazyRef<any> | FileRouteEagerRef<any>;
+    $$route?: FileRouteEagerRef<any>;
+    [key: string]: unknown;
+  }
 
-	/** An entry of the nested `pageRoutes` view. */
-	export interface FileRouteTreeEntry extends FileRouteEntry {
-		id: string;
-		children?: readonly FileRouteTreeEntry[];
-	}
+  /** An entry of the nested `pageRoutes` view. */
+  export interface FileRouteTreeEntry extends FileRouteEntry {
+    id: string;
+    children?: readonly FileRouteTreeEntry[];
+  }
 
-	/** The flat route manifest, in scan order. */
-	const routes: readonly [
-		{
-			path: "/*404";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/[...404]"),
-					Extract<"default", keyof typeof import("./src/routes/[...404]")>
-				>
-			>;
-			$$route: FileRouteEagerRef<
-				Pick<
-					typeof import("./src/routes/[...404]"),
-					Extract<"route", keyof typeof import("./src/routes/[...404]")>
-				>
-			>;
-		},
-		{
-			path: "/";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/index"),
-					Extract<"default", keyof typeof import("./src/routes/index")>
-				>
-			>;
-			$$route?: undefined;
-		},
-		{
-			path: "/members";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/members"),
-					Extract<"default", keyof typeof import("./src/routes/members")>
-				>
-			>;
-			$$route?: undefined;
-		},
-		{
-			path: "/my-payments";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/my-payments"),
-					Extract<"default", keyof typeof import("./src/routes/my-payments")>
-				>
-			>;
-			$$route?: undefined;
-		},
-	];
-	export default routes;
+  /** The flat route manifest, in scan order. */
+  const routes: readonly [
+    {
+      path: "/*404";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
+    },
+    {
+      path: "/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/members";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/members"), Extract<"default", keyof typeof import("./src/routes/members")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/my-payments";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/my-payments"), Extract<"default", keyof typeof import("./src/routes/my-payments")>>>;
+      $$route?: undefined;
+    }
+  ];
+  export default routes;
 
-	/** The page entries, nested by path with grouping segments stripped. */
-	export const pageRoutes: readonly [
-		{
-			path: "/";
-			id: "/";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/index"),
-					Extract<"default", keyof typeof import("./src/routes/index")>
-				>
-			>;
-			$$route?: undefined;
-			children?: undefined;
-		},
-		{
-			path: "/*404";
-			id: "/*404";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/[...404]"),
-					Extract<"default", keyof typeof import("./src/routes/[...404]")>
-				>
-			>;
-			$$route: FileRouteEagerRef<
-				Pick<
-					typeof import("./src/routes/[...404]"),
-					Extract<"route", keyof typeof import("./src/routes/[...404]")>
-				>
-			>;
-			children?: undefined;
-		},
-		{
-			path: "/members";
-			id: "/members";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/members"),
-					Extract<"default", keyof typeof import("./src/routes/members")>
-				>
-			>;
-			$$route?: undefined;
-			children?: undefined;
-		},
-		{
-			path: "/my-payments";
-			id: "/my-payments";
-			page: true;
-			$component: FileRouteLazyRef<
-				Pick<
-					typeof import("./src/routes/my-payments"),
-					Extract<"default", keyof typeof import("./src/routes/my-payments")>
-				>
-			>;
-			$$route?: undefined;
-			children?: undefined;
-		},
-	];
+  /** The page entries, nested by path with grouping segments stripped. */
+  export const pageRoutes: readonly [
+    {
+      path: "/";
+      id: "/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/*404";
+      id: "/*404";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/[...404]"), Extract<"default", keyof typeof import("./src/routes/[...404]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/[...404]"), Extract<"route", keyof typeof import("./src/routes/[...404]")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/members";
+      id: "/members";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/members"), Extract<"default", keyof typeof import("./src/routes/members")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/my-payments";
+      id: "/my-payments";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/my-payments"), Extract<"default", keyof typeof import("./src/routes/my-payments")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    }
+  ];
 }

@@ -41,7 +41,7 @@ impl FromRequestParts<AppState> for Db {
 /// requests without a valid `Authorization: Bearer <token>` get a 401.
 pub struct AuthUser {
 	pub member: SessionMember,
-	/// The raw session token, so `logout` can end this session.
+	/// The raw session token, so `sign_out` can end this session.
 	pub(super) token: String,
 }
 

@@ -23,7 +23,7 @@ use crate::domain::members;
 /// Until sign-in emails are sent, debug builds accept any 6-digit code for
 /// any member, without asking for a code first.
 /// Release builds check the code for real, so nobody can sign in to a
-/// release build until sending is implemented in `send_login_code`.
+/// release build until sending is implemented in `send_sign_in_code`.
 const ACCEPT_ANY_CODE: bool = cfg!(debug_assertions);
 
 pub fn router() -> Router<AppState> {
@@ -31,7 +31,7 @@ pub fn router() -> Router<AppState> {
 		.route("/code", post(request_code))
 		.route("/verify", post(verify_code))
 		.route("/me", get(me))
-		.route("/logout", post(logout))
+		.route("/signout", post(sign_out))
 }
 
 /// Trims and lowercases a NetID, then checks it looks like abc123456.
@@ -50,7 +50,7 @@ pub(super) fn normalize_net_id(raw: &str) -> Result<String, AppError> {
 }
 
 /// TODO: email `code` to `net_id`@utdallas.edu. Never log the code itself once email works.
-fn send_login_code(net_id: &str, _code: &str) {
+fn send_signin_code(net_id: &str, _code: &str) {
 	tracing::info!(
 		"not sending sign-in code {_code} to {net_id}@utdallas.edu: email isn't set up"
 	);
@@ -70,7 +70,7 @@ async fn request_code(
 	let net_id = normalize_net_id(&body.net_id)?;
 
 	if let Some(code) = auth::issue_login_code(&mut conn, &net_id).await? {
-		send_login_code(&net_id, &code);
+		send_signin_code(&net_id, &code);
 	}
 
 	Ok((
@@ -138,7 +138,7 @@ async fn me(user: AuthUser) -> Json<MeResponse> {
 	})
 }
 
-async fn logout(
+async fn sign_out(
 	user: AuthUser,
 	Db(mut conn): Db,
 ) -> Result<StatusCode, AppError> {
