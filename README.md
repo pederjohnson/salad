@@ -56,6 +56,70 @@ This codebase is written to run fully in the cloud (we've run into issues hostin
 - PostgreSQL (local server)
 - Solid + Typescript (with bun)
 
+## Setup
+
+These steps only need to be done once.
+
+1. Install the tools above, plus the Diesel CLI, which runs the database migrations:
+
+   ```sh
+   cargo install diesel_cli --no-default-features --features postgres
+   ```
+
+2. Start a Postgres server. By default, SALAD expects a database named `comet`, owned by a user named `comet`, with no password. The easiest way is the official `postgres` container image, which creates both on first start when given these settings. With Docker:
+
+   ```sh
+   docker run -d --name salad-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_USER=comet -e POSTGRES_HOST_AUTH_METHOD=trust postgres
+   ```
+
+   `POSTGRES_USER=comet` makes `comet` the superuser, and the database takes the same name. `POSTGRES_HOST_AUTH_METHOD=trust` turns off passwords, which is only safe because the port is bound to `127.0.0.1`, so nothing outside your machine can reach it.
+
+   If you run Postgres directly on your machine instead, connect as a superuser (often `postgres`, or your own username if you installed it with Homebrew) and create the user and database yourself:
+
+   ```sql
+   CREATE ROLE comet WITH LOGIN PASSWORD 'pick-a-password';
+   CREATE DATABASE comet OWNER comet;
+   ```
+
+   Then put that password in `DATABASE_URL` in the next step, as `postgres://comet:pick-a-password@localhost/comet`.
+
+3. Tell SALAD where the database is. Copy the example settings, then edit `DATABASE_URL` in `.env` if your setup differs from the default above:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+   `.env` is ignored by git, so your password stays on your machine.
+
+4. Create the tables:
+
+   ```sh
+   diesel migration run
+   ```
+
+5. Fill in the starting data: majors, terms, projects, and a few fictional members to sign in as.
+
+   ```sh
+   cargo run --bin seed
+   ```
+
+6. Install the frontend's packages:
+
+   ```sh
+   cd frontend
+   bun install
+   ```
+
+## Running locally
+
+Once setup is done, `dev.sh` starts the backend and the frontend's dev server together:
+
+```sh
+./dev.sh
 ```
-Insert more specific instructions here
-```
+
+Open http://localhost:3000. The frontend's dev server forwards `/api` requests to the backend on port 8000, so both run from one address. Ctrl-C stops both servers.
+
+The frontend reloads on its own when you save a file. After changing Rust code, stop the script and run it again.
+
+Debug builds accept any 6-digit sign-in code, so you can sign in as any member in your local database without email. The seed data includes `abc123456`, a member, and `xyz654321`, an officer.
