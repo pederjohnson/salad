@@ -34,23 +34,50 @@ export function onUnauthorized(handler: () => void) {
 	unauthorized = handler;
 }
 
+/** The `status` of an `ApiError` for a request that got no response at all. */
+export const NO_RESPONSE = 0;
+
+const UNREACHABLE = "Can't reach the Comet Robotics server";
+
+/**
+ * Answers from a proxy in front of the backend (Vite in dev, the reverse
+ * proxy in production) meaning the backend itself is down or not answering.
+ * They have no useful body, so they get the same message as no response.
+ */
+const BACKEND_DOWN = [
+	502, // Bad Gateway: the proxy couldn't connect to the backend
+	503, // Service Unavailable
+	504, // Gateway Timeout: the backend didn't answer in time
+];
+
 /**
  * Calls `/api${path}` and returns the JSON body, or `undefined` for a 204.
- * Throws `ApiError` for any non-2xx response.
+ * Throws `ApiError` for any non-2xx response, or with status `NO_RESPONSE`
+ * if the server couldn't be reached.
  */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 	const token = storedToken();
-	const res = await fetch(`/api${path}`, {
-		...init,
-		headers: {
-			"content-type": "application/json",
-			...(token && { authorization: `Bearer ${token}` }),
-			...init?.headers,
-		},
-	});
+	let res: Response;
+	try {
+		res = await fetch(`/api${path}`, {
+			...init,
+			headers: {
+				"content-type": "application/json",
+				...(token && { authorization: `Bearer ${token}` }),
+				...init?.headers,
+			},
+		});
+	} catch {
+		// fetch only throws when no response arrived (server down, offline,
+		// connection dropped). Its own message is just "Failed to fetch".
+		throw new ApiError(NO_RESPONSE, UNREACHABLE);
+	}
 	if (res.status === 401 && token) {
 		storeToken(null);
 		unauthorized();
+	}
+	if (BACKEND_DOWN.includes(res.status)) {
+		throw new ApiError(res.status, UNREACHABLE);
 	}
 	if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
 	if (res.status === 204) return undefined as T;

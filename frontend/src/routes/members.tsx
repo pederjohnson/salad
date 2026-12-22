@@ -1,9 +1,10 @@
 import { Title } from "@solidjs/meta";
-import { createMemo, Loading, Show, useContext } from "solid-js";
+import { createMemo, Errored, Loading, Show, useContext } from "solid-js";
 import MembersTable from "../components/MembersTable";
 import { api } from "../lib/api";
 import type { MemberSummary } from "../lib/members";
 import { SessionContext } from "../lib/session";
+import { describeError } from "../lib/toasts";
 
 // The Full Members List (see ROADMAP.md). Officers only.
 export default function Members() {
@@ -26,9 +27,24 @@ export default function Members() {
 function AllMembers() {
 	const members = createMemo(() => api<MemberSummary[]>("/members"));
 
+	// Without its data the table has nothing to show, so a failed load is
+	// shown here instead of as a toast. The nav bar stays usable.
 	return (
-		<Loading fallback={<p class="muted">Loading members…</p>}>
-			<MembersTable members={members()} />
-		</Loading>
+		<Errored
+			fallback={(err, reset) => (
+				<>
+					<p class="error">
+						Couldn't load the members list: {describeError(err())}
+					</p>
+					<button type="button" onClick={reset}>
+						Try again
+					</button>
+				</>
+			)}
+		>
+			<Loading fallback={<p class="muted">Loading members…</p>}>
+				<MembersTable members={members()} />
+			</Loading>
+		</Errored>
 	);
 }

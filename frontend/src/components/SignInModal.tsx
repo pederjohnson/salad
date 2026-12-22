@@ -17,7 +17,6 @@ export default function SignInModal(props: {
 	const [codeSent, setCodeSent] = createSignal(false);
 	const [netId, setNetId] = createSignal("");
 	const [code, setCode] = createSignal("");
-	const [error, setError] = createSignal("");
 	const [busy, setBusy] = createSignal(false);
 	// Puts the cursor in the code boxes.
 	const focusCode = () => document.getElementById("code")?.focus();
@@ -32,15 +31,12 @@ export default function SignInModal(props: {
 	// shakes the code boxes, and any at all changes the code form's text.
 	const [wrongCodes, setWrongCodes] = createSignal(0);
 
-	// Runs a request, showing its error message if it fails. Returns the
-	// request's result, or undefined if it failed.
+	// Disables the buttons while a request runs. Errors the request doesn't
+	// handle itself go on up and become toasts (see lib/toasts.ts).
 	async function submit<T>(request: () => Promise<T>) {
-		setError("");
 		setBusy(true);
 		try {
 			return await request();
-		} catch (e) {
-			setError(e instanceof Error ? e.message : String(e));
 		} finally {
 			setBusy(false);
 		}
@@ -178,11 +174,6 @@ export default function SignInModal(props: {
 					</header>
 					{netIdForm}
 					<Show when={codeSent()}>{codeForm}</Show>
-					<Show when={error()}>
-						<p class="error" role="alert">
-							{error()}
-						</p>
-					</Show>
 				</div>
 			</div>
 		</div>
