@@ -18,10 +18,13 @@ INSERT INTO majors VALUES
 ('BA', 'Business Administration'),
 ('ACCT', 'Accounting'),
 ('FIN', 'Finance'),
-('ATCM', 'Actuarial Science'),
+('ACTS', 'Actuarial Science'),
+('MITM', 'Information Technology & Management'),
 ('GIS', 'Geospacial Information Science'),
 ('CGS', 'Cognitive Science'),
 ('UND', 'Undergraduate Studies'),
 ('CRIM', 'Criminology'),
-('PSY', 'Psychology')
+('PSY', 'Psychology'),
+('GEOS', 'Geosciences'),
+('ATEC', 'Arts, Technology, and Emerging Communication')
 ON CONFLICT DO NOTHING;

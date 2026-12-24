@@ -31,6 +31,26 @@ pub mod rust_types {
 }
 
 diesel::table! {
+	attendance (event_id, net_id) {
+		#[max_length = 9]
+		net_id -> Varchar,
+		event_id -> Uuid,
+		time -> Timestamptz,
+		qr -> Bool,
+	}
+}
+
+diesel::table! {
+	events (id) {
+		id -> Uuid,
+		name -> Text,
+		date -> Date,
+		project -> Nullable<Text>,
+		qr_allowed -> Bool,
+	}
+}
+
+diesel::table! {
 	login_codes (net_id) {
 		#[max_length = 9]
 		net_id -> Varchar,
@@ -68,6 +88,15 @@ diesel::table! {
 		name -> Text,
 		description -> Nullable<Text>,
 		active -> Bool,
+	}
+}
+
+diesel::table! {
+	reservations (event_id, net_id) {
+		#[max_length = 9]
+		net_id -> Varchar,
+		event_id -> Uuid,
+		time -> Timestamptz,
 	}
 }
 
@@ -115,18 +144,26 @@ diesel::table! {
 	}
 }
 
+diesel::joinable!(attendance -> events (event_id));
+diesel::joinable!(attendance -> members (net_id));
+diesel::joinable!(events -> projects (project));
 diesel::joinable!(login_codes -> members (net_id));
 diesel::joinable!(members -> majors (major));
+diesel::joinable!(reservations -> events (event_id));
+diesel::joinable!(reservations -> members (net_id));
 diesel::joinable!(sessions -> members (net_id));
 diesel::joinable!(staff -> members (net_id));
 diesel::joinable!(staff -> projects (project));
 diesel::joinable!(term_payments -> members (net_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
+	attendance,
+	events,
 	login_codes,
 	majors,
 	members,
 	projects,
+	reservations,
 	sessions,
 	staff,
 	term_payments,
