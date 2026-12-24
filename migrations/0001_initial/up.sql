@@ -89,5 +89,3 @@ CREATE TABLE staff (
 );
 
 CREATE INDEX staff_project_idx ON staff (project);
-
--- Create events and attendances later

@@ -83,7 +83,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 - Sort by name (first or last)
 	- Frontend: done
 - Filter by paid status
-	- Frontend: done (a select next to the search box)
+	- Frontend: done (click column header)
 - Filter by whether they've been active in any events this semester
 	- Frontend: not started
 	- Backend: not started (the tables exist, from migrations/0004_events)
