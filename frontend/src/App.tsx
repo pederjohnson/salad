@@ -1,6 +1,6 @@
 import { Title } from "@solidjs/meta";
 import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
-import { BadgeDollarSign, BookUser } from "@lucide/solid";
+import { BadgeDollarSign, BookUser, CalendarDays } from "@lucide/solid";
 import SignInModal from "./components/SignInModal";
 import Toasts from "./components/Toasts";
 import UserMenu from "./components/UserMenu";
@@ -80,6 +80,10 @@ export default function App() {
 													<a href={paths.members()}>
 														<BookUser />
 														Members
+													</a>
+													<a href={paths.events()}>
+														<CalendarDays />
+														Events
 													</a>
 												</Show>
 												<a href={paths["my-payments"]()}>

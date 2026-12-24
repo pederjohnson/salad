@@ -86,7 +86,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- Frontend: done (a select next to the search box)
 - Filter by whether they've been active in any events this semester
 	- Frontend: not started
-	- Backend: not started (needs an events/attendance schema that doesn't exist yet)
+	- Backend: not started (the tables exist, from migrations/0004_events)
 - Fuzzy search NetID and name
 	- Frontend: in progress (every typed word must appear in the NetID or a name; no typo tolerance yet)
 - Clicking a row opens that member's Member Modal
@@ -204,3 +204,74 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- Normal fee is at least $0.00; late fee is at least the normal fee
 	- Frontend: not started
 	- Backend: not started (requires adding to `constraint_message` in src/api/error.rs)
+
+### Events Dashboard
+
+- Implementation: in progress
+- Reachable by clicking "Events" in nav bar
+- Shown as main content: a horizontal row of cards for today's events, always at the top, above one vertical list of every other event, future and past
+	- Both show an event's name, date, project and attendance; the cards show it larger
+	- Attendance is how many members came, not counting no-shows
+	- An event with no project is club-wide
+- List is ordered by date, latest at the top, so future events come before past ones
+	- A divider separates future events from past ones
+	- Frontend: done (src/routes/events.tsx, layout in src/components/EventsOverview.tsx)
+	- Backend: done (as `GET /api/events`)
+- Cards show only events happening today, which are left out of the list
+	- "Today" is the current day in the club's time zone, not the browser's
+	- Frontend: done
+	- Backend: done (`today` in `GET /api/events`)
+- Clicking a card or row opens that event's Event Modal
+	- Frontend: not started
+- "New" button launches a New Event Modal
+	- Frontend: not started
+- Officers only for now, including the modals below. The README also lets leads create events and check in members for their own project; that comes later
+
+### Event Modal
+
+- Implementation: not started
+- Reachable by clicking a card or row in the Events Dashboard
+- Shown as modal above the Events Dashboard
+- Displays the same information as the event's card, plus a table of every member who attended or reserved
+	- Columns: full name, paid dues for the term the event is in, and status
+	- The status column only appears if the event has any reservations:
+		- "Attended": reserved and came
+		- "Walk-in": came without reserving
+		- "Reserved": reserved and hasn't come yet
+		- "Missing": reserved but didn't come. Replaces "Reserved" the day after the event
+	- Frontend: not started
+	- Backend: not started (expect `GET /api/events/{id}`)
+- NetID input above the members table adds a member by hand, without pressing "Edit"
+	- Before the event's date, it makes a reservation. From that date on, it checks the member in, and reservations are no longer accepted
+	- Accepts only letters and digits, up to 9 characters
+	- Errors (no such member, already reserved, already checked in) are shown next to the input
+	- Frontend: not started
+	- Backend: not started (expect `POST /api/events/{id}/reservations` and `POST /api/events/{id}/attendance`)
+- "Edit" button makes the name, date, project and "Allow QR check-in" checkbox (`qr_allowed`) editable, and becomes "Confirm Changes"
+	- "Cancel" button beside it discards the changes and leaves editing mode
+	- Frontend: not started
+	- Backend: not started (expect `PATCH /api/events/{id}`)
+- While editing, each row of the members table has a trash button that removes the member from the event
+	- One click deletes both their attendance and their reservation
+	- Asks for confirmation, then happens right away. "Cancel" doesn't bring the member back
+	- Frontend: not started
+	- Backend: not started (expect `DELETE /api/events/{id}/members/{net_id}`)
+- While editing, a "Delete Event" button deletes the event and its reservations, after confirmation
+	- Refused if anyone attended; the modal says to remove them first
+	- Frontend: not started
+	- Backend: not started (expect `DELETE /api/events/{id}`; the database already refuses)
+- Shows a QR code that members scan to check in, if the event allows it
+	- On the back burner: build everything else first
+	- Depends on sign-in codes being emailed, and on a check-in page for members that isn't outlined yet
+	- Frontend: not started
+	- Backend: not started
+
+### New Event Modal
+
+- Implementation: not started
+- Reachable by clicking "New" in the Events Dashboard
+- Shown as an Event Modal that is already in editing mode, with blank fields and no members table
+- "Create Event" button takes the place of "Confirm Changes" and submits the fields
+	- On success, the modal becomes the new event's Event Modal without closing, like the New Member Modal
+	- Frontend: not started
+	- Backend: not started (expect `POST /api/events`)

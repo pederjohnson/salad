@@ -11,48 +11,6 @@
 	min-width: 12rem;
 }
 
-/* Rounds the table's corners and scrolls it sideways on narrow screens */
-.table-frame {
-	overflow-x: auto;
-	border: 1px solid var(--border);
-	border-radius: 0.75rem;
-	background: var(--card);
-}
-
-/* Column widths come from the <colgroup>, not the content, so they stay put
-   while searching. Below min-width the frame scrolls instead of squashing. */
-.members-table {
-	width: 100%;
-	min-width: 40rem;
-	table-layout: fixed;
-	border-collapse: collapse;
-}
-
-/* A name too long for its column ends in "…" */
-.members-table th,
-.members-table td {
-	overflow: hidden;
-	padding: 0.5rem 0.75rem;
-	border-bottom: 1px solid var(--border);
-	text-align: left;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-
-.members-table th {
-	background: var(--accent);
-	color: var(--accent-fg);
-	font-size: 0.85rem;
-}
-
-.members-table tbody tr:last-child td {
-	border-bottom: none;
-}
-
-.members-table tbody tr:hover {
-	background: color-mix(in srgb, var(--accent) 5%, transparent);
-}
-
 .sort-button {
 	display: inline-flex;
 	align-items: center;
@@ -102,10 +60,4 @@
 .paid-icon.unpaid {
 	background: #fdf0c4;
 	color: #946200;
-}
-
-.empty {
-	margin: 0;
-	padding: 1rem;
-	text-align: center;
 }

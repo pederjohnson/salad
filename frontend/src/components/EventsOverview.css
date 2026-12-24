@@ -1,0 +1,19 @@
+/* EventsOverview */
+
+.event-cards {
+	margin: 0 0 2rem;
+	font-size: 1.15rem;
+}
+
+.event-cards h3 {
+	margin: 0 0 0.25rem;
+	font-size: 1.5rem;
+}
+
+/* The row between future and past events */
+.events-table .divider td {
+	background: var(--bg);
+	color: var(--muted);
+	font-size: 0.85rem;
+	font-weight: 600;
+}

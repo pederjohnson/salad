@@ -3,6 +3,7 @@
 
 mod auth;
 mod error;
+mod events;
 mod extract;
 mod majors;
 mod members;
@@ -25,6 +26,7 @@ pub fn router(state: AppState) -> Router {
 	Router::new()
 		.route("/api/health", get(health))
 		.nest("/api/auth", auth::router())
+		.nest("/api/events", events::router())
 		.nest("/api/majors", majors::router())
 		.nest("/api/members", members::router())
 		.layer(TraceLayer::new_for_http())

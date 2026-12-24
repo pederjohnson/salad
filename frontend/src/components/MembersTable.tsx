@@ -10,6 +10,7 @@ import {
 import type { MemberSummary } from "../lib/members";
 import RoleBadge from "./RoleBadge";
 import "./MembersTable.css";
+import "./Table.css";
 
 type SortColumn = "net_id" | "first_name" | "last_name";
 /** `null` keeps the order the members came in: newest first. */
@@ -129,7 +130,7 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 				Showing {rows().length} of {props.members.length} members
 			</p>
 			<div class="table-frame">
-				<table class="members-table">
+				<table class="data-table">
 					{/* Fixed widths, so filtering rows never resizes the columns. Paid
 					    and Role are just wide enough for their header, icon or widest
 					    badge, plus padding. The two names split what's left. */}
