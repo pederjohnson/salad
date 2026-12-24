@@ -1,6 +1,7 @@
 import { Title } from "@solidjs/meta";
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
-import { IdCard, KeyRound } from "@lucide/solid";
+import IdCard from "@lucide/solid/icons/id-card";
+import KeyRound from "@lucide/solid/icons/key-round";
 import { api, ApiError } from "../lib/api";
 import OtpInput from "./OtpInput";
 import "./SignInModal.css";

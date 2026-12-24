@@ -1,4 +1,5 @@
-import { CircleAlert, X } from "@lucide/solid";
+import CircleAlert from "@lucide/solid/icons/circle-exclamation-point";
+import X from "@lucide/solid/icons/x";
 import { For, onSettled } from "solid-js";
 import { dismissToast, showError, toasts } from "../lib/toasts";
 import "./Toasts.css";

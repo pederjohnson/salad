@@ -105,3 +105,25 @@ Also:
   in the repository.
 
 <!-- END solid-2.0-primer -->
+
+# SALAD frontend notes
+
+## Import each icon from its own file
+
+- Wrong: `import { Plus } from "@lucide/solid";`
+- Right: `import Plus from "@lucide/solid/icons/plus";`
+
+The wrong form makes the dev server send the browser every icon in the library
+(about 2,500 files) on each page load. Production builds aren't affected, so
+only a slow dev site gives it away.
+
+After adding or changing an icon, check that this prints nothing:
+
+```sh
+grep -rnE "from ['\"]@lucide/solid['\"]" src
+```
+
+File names are in kebab case. If TypeScript can't find one, the name is an
+alias: open `node_modules/@lucide/solid/dist/source/icons/<name>.jsx` to see the
+file it re-exports, and import that. For example, `CircleAlert` is in
+`circle-exclamation-point`, and `ArrowUpZA` is in `arrow-up-z-a`.

@@ -1,12 +1,10 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
-import {
-	ArrowUpDown,
-	ArrowUpZA,
-	ArrowDownAZ,
-	TriangleExclamationPoint,
-	BadgeCheck,
-	Funnel,
-} from "@lucide/solid";
+import ArrowUpDown from "@lucide/solid/icons/arrow-up-down";
+import ArrowUpZA from "@lucide/solid/icons/arrow-up-z-a";
+import ArrowDownAZ from "@lucide/solid/icons/arrow-down-a-z";
+import TriangleExclamationPoint from "@lucide/solid/icons/triangle-exclamation-point";
+import BadgeCheck from "@lucide/solid/icons/badge-check";
+import Funnel from "@lucide/solid/icons/funnel";
 import type { MemberSummary } from "../lib/members";
 import RoleBadge from "./RoleBadge";
 import "./MembersTable.css";

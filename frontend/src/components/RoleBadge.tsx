@@ -1,4 +1,5 @@
-import { Shield, Star } from "@lucide/solid";
+import Shield from "@lucide/solid/icons/shield";
+import Star from "@lucide/solid/icons/star";
 import { Show } from "solid-js";
 import type { Role } from "../lib/session";
 import "./RoleBadge.css";

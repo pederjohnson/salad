@@ -1,6 +1,8 @@
 import { Title } from "@solidjs/meta";
 import { createMemo, createSignal, Errored, Loading, Show } from "solid-js";
-import { BadgeDollarSign, BookUser, CalendarDays } from "@lucide/solid";
+import BadgeDollarSign from "@lucide/solid/icons/badge-dollar-sign";
+import BookUser from "@lucide/solid/icons/book-user";
+import CalendarDays from "@lucide/solid/icons/calendar-days";
 import SignInModal from "./components/SignInModal";
 import Toasts from "./components/Toasts";
 import UserMenu from "./components/UserMenu";

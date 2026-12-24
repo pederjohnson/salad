@@ -1,4 +1,5 @@
-import { CircleUserRound, LogOut } from "@lucide/solid";
+import CircleUserRound from "@lucide/solid/icons/circle-user-round";
+import LogOut from "@lucide/solid/icons/log-out";
 import { useContext } from "solid-js";
 import { SessionContext } from "../lib/session";
 import { DropdownMenu, MenuItem } from "./DropdownMenu";
