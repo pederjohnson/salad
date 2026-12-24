@@ -97,7 +97,7 @@ These steps only need to be done once.
    diesel migration run
    ```
 
-5. Fill in the starting data: majors, terms, projects, and a few fictional members to sign in as.
+5. Fill in the starting data: majors, terms, projects, and a pool of fictional members with events, attendance and payments. This only works on a database with no members in it.
 
    ```sh
    cargo run --bin seed
@@ -122,4 +122,13 @@ Open http://localhost:3000. The frontend's dev server forwards `/api` requests t
 
 The frontend reloads on its own when you save a file. After changing Rust code, stop the script and run it again.
 
-Debug builds accept any 6-digit sign-in code, so you can sign in as any member in your local database without email. The seed data includes `abc123456`, a member, and `xyz654321`, an officer.
+Debug builds accept any 6-digit sign-in code, so you can sign in as any member in your local database without email.
+
+The seed data includes a member for each role, which is useful for seeing the site as different people do:
+
+| NetID       | Role                         |
+| ----------- | ---------------------------- |
+| `off000000` | Officer                      |
+| `srp000000` | Lead for Solis Rover Project |
+| `vex000000` | Lead for VEX U               |
+| `mem000000` | General member               |
