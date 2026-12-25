@@ -88,6 +88,7 @@ diesel::table! {
 		name -> Text,
 		description -> Nullable<Text>,
 		active -> Bool,
+		color -> Text,
 	}
 }
 

@@ -1,19 +1,225 @@
-/* EventsOverview */
+/* EventsOverview: today's cards, and what they share with EventTimeline */
 
-.event-cards {
-	margin: 0 0 2rem;
-	font-size: 1.15rem;
+.events-heading {
+	margin: 1rem 0 0.75rem;
+	font-size: 1.25rem;
 }
 
-.event-cards h3 {
-	margin: 0 0 0.25rem;
-	font-size: 1.5rem;
-}
-
-/* The row between future and past events */
-.events-table .divider td {
-	background: var(--bg);
+/* Today's date */
+.events-heading span {
+	margin-left: 0.4rem;
 	color: var(--muted);
-	font-size: 0.85rem;
+	font-size: 1rem;
+	font-weight: 400;
+}
+
+/* The divider between future and past events: a line after the heading */
+.events-heading.past {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin: 1.25rem 0;
+}
+
+.events-heading.past::after {
+	content: "";
+	flex: 1;
+	height: 4px;
+	background: var(--accent);
+}
+
+/* The cards scroll sideways if they don't fit */
+.event-cards {
+	display: flex;
+	gap: 1rem;
+	overflow-x: auto;
+	padding-bottom: 0.75rem;
+	/* When the browser scrolls to a card, such as by tabbing to one that's out of
+	   view, stop with the card clear of the fade */
+	scroll-padding-inline: var(--fade-width);
+
+	--fade-width: 3rem;
+}
+
+/* The fade at each edge. Sticky keeps it at the edge while the cards scroll
+   under it, and the negative margin cancels its width and gap, so that it
+   doesn't push the cards aside. */
+.event-cards::before,
+.event-cards::after {
+	content: "";
+	position: sticky;
+	z-index: 1;
+	flex: none;
+	width: var(--fade-width);
+	pointer-events: none;
+
+	/* Hidden, except while the animation below shows it. The animation follows
+	   the scroll position instead of time, and does nothing if every card fits.
+	   A browser without `animation-timeline` never shows the fade. */
+	opacity: 0;
+	animation: show-fade linear both;
+	animation-timeline: scroll(x);
+}
+
+/* Shown over the first 3rem of scrolling */
+.event-cards::before {
+	left: 0;
+	margin-right: calc(-1rem - var(--fade-width));
+	background: linear-gradient(to right, var(--bg), transparent);
+	animation-range: 0 3rem;
+}
+
+/* Hidden over the last 3rem of scrolling */
+.event-cards::after {
+	right: 0;
+	margin-left: calc(-1rem - var(--fade-width));
+	background: linear-gradient(to left, var(--bg), transparent);
+	animation-direction: reverse;
+	animation-range: calc(100% - 3rem) 100%;
+}
+
+@keyframes show-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+/* Undo the look that App.css gives every button */
+.event-card,
+.event-row {
+	background: none;
+	color: inherit;
+	font-weight: 400;
+	text-align: left;
+}
+
+/* Three cards grow to exactly fill the page's width beside "New". With more,
+   they stay at 14rem, so that the fourth is partly in view. */
+.event-card {
+	display: flex;
+	flex: 1 0 14rem;
+	flex-direction: column;
+	max-width: 16.25rem;
+	overflow: hidden;
+	padding: 0 0 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: 0.75rem;
+	background: var(--card);
+
+	--stop-size: 2.125rem;
+	--stop-border: 6px;
+}
+
+/* The row would cut off an outline outside the card */
+.event-card:focus-visible {
+	outline-offset: -3px;
+}
+
+/* A big plus in the middle of the card, with "New" under it */
+.event-card.new {
+	flex: 0 0 9.25rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-height: 11.5rem;
+	padding: 0;
+	color: var(--accent);
+}
+
+.new svg {
+	width: 3.5rem;
+	height: 3.5rem;
+	stroke-width: 3.5;
+}
+
+/* With no events today, "New" is the only card, so it fills the row and says so */
+.event-card.new:only-child {
+	flex: 1;
+	max-width: none;
+}
+
+.event-card.new:only-child::after {
+	content: "No events today";
+	color: var(--muted);
+}
+
+.event-card > :not(.card-track) {
+	margin-inline: 1.25rem;
+}
+
+/* A horizontal piece of the project's track */
+.card-track {
+	display: flex;
+	align-items: center;
+	height: 3.75rem;
+	margin-bottom: 0.5rem;
+	padding-left: 1rem;
+	background: linear-gradient(var(--color), var(--color)) center / 100% 10px
+		no-repeat;
+}
+
+.card-track .club-wide {
+	width: 4.125rem;
+}
+
+.card-name {
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.event-card .event-project {
+	margin-top: 0.4rem;
+}
+
+/* At the bottom, even if another card's name takes more lines */
+.event-card .event-attendance {
+	margin-top: auto;
+	padding-top: 1rem;
+}
+
+.event-card strong {
+	font-size: 2rem;
+	line-height: 1;
+}
+
+/* Shared by the cards and the timeline */
+
+.event-project {
+	color: var(--color);
 	font-weight: 600;
+}
+
+.event-attendance {
+	color: var(--muted);
+}
+
+.event-attendance strong {
+	color: var(--fg);
+	font-variant-numeric: tabular-nums;
+}
+
+/* A circle, or a pill if it's given another width */
+.stop {
+	display: grid;
+	place-items: center;
+	width: var(--stop-size);
+	height: var(--stop-size);
+	border: var(--stop-border) solid var(--fg);
+	border-radius: 999px;
+	background: var(--card);
+}
+
+.event-card:hover,
+.event-row:hover .event-details {
+	border-color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 7%, var(--card));
+}
+
+.event-card:hover .stop,
+.event-row:hover .stop {
+	background: var(--accent);
 }

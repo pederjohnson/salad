@@ -66,10 +66,14 @@ CREATE TABLE term_payments (
 
 -- Renaming a project cascades to staff assignments; a project with staff
 -- cannot be deleted (mark it inactive instead).
+--
+-- `color` is for the project's name and track in the Events Dashboard. Club-wide
+-- events have no project, so the frontend always shows them in the club's red.
 CREATE TABLE projects (
 	name         TEXT     PRIMARY KEY,
 	description  TEXT,
-	active       BOOLEAN  NOT NULL DEFAULT true
+	active       BOOLEAN  NOT NULL DEFAULT true,
+	color        TEXT     NOT NULL CHECK (color ~ '^#[0-9a-f]{6}$') -- like '#206694'
 );
 
 -- An officer or lead is a member, so net_id is both the primary key and a

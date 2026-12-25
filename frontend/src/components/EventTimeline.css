@@ -1,0 +1,251 @@
+/* EventTimeline: a calendar tile, the tracks, then the events of each day.
+   Styles shared with today's cards are in EventsOverview.css. */
+
+.timeline {
+	position: relative;
+
+	--date-width: 4.75rem;
+	--column-gap: 1rem;
+	/* From the middle of one track to the middle of the next */
+	--track-spacing: 1.375rem;
+	--track-width: 6px;
+	--tracks-width: calc(var(--track-count) * var(--track-spacing));
+	--stop-size: 1.375rem;
+	--stop-border: 4px;
+	--event-radius: 0.75rem;
+}
+
+.timeline ul {
+	/* In front of the tracks */
+	position: relative;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.timeline li {
+	display: flex;
+	gap: var(--column-gap);
+	padding: 0.875rem 0;
+}
+
+.tracks {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: calc(var(--date-width) + var(--column-gap));
+	display: flex;
+	/* Centers each track in an equal share of the width */
+	justify-content: space-around;
+	width: var(--tracks-width);
+}
+
+.tracks span {
+	width: var(--track-width);
+	border-radius: 999px;
+	background: var(--color);
+}
+
+/* The dots are a border, since browsers draw dotted borders as circles */
+.upcoming .tracks span {
+	border-left: var(--track-width) dotted var(--color);
+	border-radius: 0;
+	background: none;
+}
+
+.date {
+	flex: none;
+	width: var(--date-width);
+}
+
+.date-tile {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	background: var(--card);
+	line-height: 1.2;
+	text-align: center;
+}
+
+.date .month {
+	padding: 0.2rem 0;
+	background: var(--muted);
+	color: var(--accent-fg);
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+
+.upcoming .month {
+	background: var(--accent);
+}
+
+.date .day {
+	padding-top: 0.2rem;
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+.date .weekday {
+	padding-bottom: 0.25rem;
+	color: var(--muted);
+	font-size: 0.8rem;
+}
+
+/* Only for narrow screens; see below */
+.date-line {
+	display: none;
+}
+
+.day-events {
+	position: relative;
+	/* Keeps the grey box's negative z-index from putting it behind the tracks */
+	isolation: isolate;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	/* Centers a lone event beside its tile */
+	align-self: center;
+	min-width: 0;
+}
+
+/* Hovering an event also puts a grey box around every event of that day, behind
+   the event's own highlight */
+.day-events:hover::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	/* Past the tracks, then .event-row's gap */
+	left: calc(var(--tracks-width) + 0.75rem);
+	border: 1px solid var(--border);
+	border-radius: var(--event-radius);
+	background: color-mix(in srgb, var(--border) 40%, transparent);
+}
+
+.event-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0;
+}
+
+/* Lies exactly over the tracks */
+.stop-space {
+	flex: none;
+	width: var(--tracks-width);
+}
+
+/* Moves the stop right to its track, then centers it there */
+.stop-space .stop {
+	margin-left: calc(
+		var(--track) * var(--track-spacing) +
+			(var(--track-spacing) - var(--stop-size)) / 2
+	);
+}
+
+.stop-space .club-wide {
+	width: 100%;
+	margin-left: 0;
+}
+
+.event-details {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	min-width: 0;
+	min-height: 3.25rem;
+	padding: 0.2rem 1rem;
+	/* Invisible until hovered, so nothing moves when it appears */
+	border: 1px solid transparent;
+	line-height: 1.3;
+}
+
+/* Only the outer corners of a day's events are round, like the box behind them */
+.event-row:first-child .event-details {
+	border-top-left-radius: var(--event-radius);
+	border-top-right-radius: var(--event-radius);
+}
+
+.event-row:last-child .event-details {
+	border-bottom-left-radius: var(--event-radius);
+	border-bottom-right-radius: var(--event-radius);
+}
+
+.event-name,
+.event-details .event-project {
+	display: block;
+}
+
+.event-name {
+	font-weight: 600;
+}
+
+.event-details .event-project,
+.event-details .event-attendance {
+	font-size: 0.875rem;
+}
+
+.event-details .event-attendance {
+	text-align: right;
+}
+
+.event-details strong {
+	margin-right: 0.2rem;
+	font-size: 1.25rem;
+}
+
+/* On narrow screens the date is a line of text above its events, and the tracks
+   are closer together */
+@media (max-width: 40rem) {
+	.timeline {
+		--track-spacing: 0.6875rem;
+		--track-width: 4px;
+		--stop-size: 0.9375rem;
+		--stop-border: 3px;
+	}
+
+	.timeline li {
+		flex-direction: column;
+		gap: 0;
+	}
+
+	.tracks {
+		left: 0;
+	}
+
+	.date {
+		width: auto;
+		/* Lines up with the events' names: past the tracks, then .event-row's gap
+		   and .event-details' padding */
+		margin-left: calc(var(--tracks-width) + 1.75rem);
+	}
+
+	.day-events {
+		align-self: stretch;
+	}
+
+	.date-tile {
+		display: none;
+	}
+
+	.date-line {
+		display: block;
+		color: var(--muted);
+		font-size: 0.875rem;
+		font-weight: 700;
+	}
+
+	.upcoming .date-line {
+		color: var(--accent);
+	}
+
+	/* "attended" goes under the number */
+	.event-details strong {
+		display: block;
+		margin: 0;
+	}
+}

@@ -39,7 +39,7 @@ function AllEvents() {
 			)}
 		>
 			<Loading fallback={<p class="muted">Loading events…</p>}>
-				<EventsOverview today={list().today} events={list().events} />
+				<EventsOverview list={list()} />
 			</Loading>
 		</Errored>
 	);

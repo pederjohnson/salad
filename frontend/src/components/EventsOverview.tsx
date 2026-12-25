@@ -1,87 +1,85 @@
+import Plus from "@lucide/solid/icons/plus";
 import { createMemo, For, Show } from "solid-js";
-import { type EventSummary, formatEventDate } from "../lib/events";
+import {
+	type EventList,
+	type EventSummary,
+	formatEventDate,
+	type Project,
+	projectColor,
+} from "../lib/events";
+import EventTimeline from "./EventTimeline";
 import "./EventsOverview.css";
-import "./Table.css";
 
 /**
- * Today's events as cards, above a table of every other event. The table keeps
- * the order it's given (latest first), with a divider before the past events.
+ * Today's events as a row of cards, above every other event. The API's order is
+ * kept (latest first), so future events come before past ones.
  */
-export default function EventsOverview(props: {
-	/** Today in the club's time zone, like "2026-09-01". */
-	today: string;
-	events: EventSummary[];
-}) {
+export default function EventsOverview(props: { list: EventList }) {
 	const todays = createMemo(() =>
-		props.events.filter((e) => e.date === props.today),
+		props.list.events.filter((e) => e.date === props.list.today),
 	);
 	const future = createMemo(() =>
-		props.events.filter((e) => e.date > props.today),
+		props.list.events.filter((e) => e.date > props.list.today),
 	);
 	const past = createMemo(() =>
-		props.events.filter((e) => e.date < props.today),
+		props.list.events.filter((e) => e.date < props.list.today),
 	);
 
 	return (
 		<>
-			<Show when={todays().length > 0}>
-				<h2>Today</h2>
-				<div class="cards event-cards">
-					<For each={todays()}>{(event) => <EventCard event={event} />}</For>
-				</div>
-			</Show>
-			<div class="table-frame">
-				<table class="data-table events-table">
-					<colgroup>
-						<col style={{ width: "11rem" }} />
-						<col />
-						<col style={{ width: "30%" }} />
-						<col style={{ width: "7rem" }} />
-					</colgroup>
-					<thead>
-						<tr>
-							<th>Date</th>
-							<th>Name</th>
-							<th>Project</th>
-							<th>Attendance</th>
-						</tr>
-					</thead>
-					<tbody>
-						<For each={future()}>{(event) => <EventRow event={event} />}</For>
-						<Show when={future().length > 0 && past().length > 0}>
-							<tr class="divider">
-								<td colspan={4}>Past events</td>
-							</tr>
-						</Show>
-						<For each={past()}>{(event) => <EventRow event={event} />}</For>
-					</tbody>
-				</table>
-				<Show when={future().length === 0 && past().length === 0}>
-					<p class="muted empty">No future or past events.</p>
-				</Show>
+			<h2 class="events-heading">
+				Today <span>{formatEventDate(props.list.today)}</span>
+			</h2>
+			<div class="event-cards">
+				<NewEventCard />
+				<For each={todays()}>
+					{(event) => (
+						<EventCard event={event} projects={props.list.projects} />
+					)}
+				</For>
 			</div>
+			<Show when={future().length > 0}>
+				<h2 class="events-heading">Coming up</h2>
+				<EventTimeline
+					events={future()}
+					projects={props.list.projects}
+					upcoming
+				/>
+			</Show>
+			<Show when={past().length > 0}>
+				<h2 class="events-heading past">Past events</h2>
+				<EventTimeline events={past()} projects={props.list.projects} />
+			</Show>
 		</>
 	);
 }
 
-function EventCard(props: { event: EventSummary }) {
+// TO DO: open a New Event Modal.
+function NewEventCard() {
 	return (
-		<div class="card">
-			<h3>{props.event.name}</h3>
-			<p>{formatEventDate(props.event.date)}</p>
-			<p>{props.event.project ?? "Club-wide"}</p>
-			<p>{props.event.attendance} attended</p>
-		</div>
+		<button type="button" class="event-card new">
+			<Plus />
+			<span class="card-name">New</span>
+		</button>
 	);
 }
 
-function EventRow(props: { event: EventSummary }) {
+// TO DO: open the event's Event Modal.
+function EventCard(props: { event: EventSummary; projects: Project[] }) {
 	return (
-		<tr>
-			<td>{formatEventDate(props.event.date)}</td>
-			<td>{props.event.name}</td>
-			<td>{props.event.project ?? "Club-wide"}</td>
-			<td>{props.event.attendance}</td>
-		</tr>
+		<button
+			type="button"
+			class="event-card"
+			style={{ "--color": projectColor(props.event.project, props.projects) }}
+		>
+			<span class="card-track">
+				<span class={["stop", { "club-wide": props.event.project === null }]} />
+			</span>
+			<span class="card-name">{props.event.name}</span>
+			<span class="event-project">{props.event.project ?? "Club-wide"}</span>
+			<span class="event-attendance">
+				<strong>{props.event.attendance}</strong> attended
+			</span>
+		</button>
 	);
 }

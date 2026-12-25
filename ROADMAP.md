@@ -156,9 +156,10 @@ Like stated in the README, remember that any feature is available per-role by a 
 	- Frontend: not started
 	- Backend: not started
 - Each project sub-header has a handle button (Officers has none)
-	- Clicking it opens a menu: "Rename project" (inline text input; can't be empty or match another project) and "Mark inactive" / "Mark active"
+	- Clicking it opens a menu: "Rename project" (inline text input; can't be empty or match another project), "Change color" and "Mark inactive" / "Mark active"
 	- A project with leads can't be marked inactive. The menu says "To confirm de-activating this project, remove all leads."
 	- A renamed project keeps its leads (`staff.project` follows the rename)
+	- "Change color" opens the browser's color picker (`<input type="color">`). The color is used in the Events Dashboard (`projects.color`)
 	- Frontend: not started
 	- Backend: not started
 - Officers and each active project's sub-header have a "+" button to add a staff member to that group
@@ -210,20 +211,23 @@ Like stated in the README, remember that any feature is available per-role by a 
 - Implementation: in progress
 - Reachable by clicking "Events" in nav bar
 - Shown as main content: a horizontal row of cards for today's events, always at the top, above one vertical list of every other event, future and past
-	- Both show an event's name, date, project and attendance; the cards show it larger
+	- Both show an event's name, project and attendance; the cards show it larger
 	- Attendance is how many members came, not counting no-shows
-	- An event with no project is club-wide
-- List is ordered by date, latest at the top, so future events come before past ones
-	- A divider separates future events from past ones
-	- Frontend: done (src/routes/events.tsx, layout in src/components/EventsOverview.tsx)
-	- Backend: done (as `GET /api/events`)
+	- An event with no project is club-wide. Its color is always the club's red, which is hardcoded in the frontend
 - Cards show only events happening today, which are left out of the list
-	- "Today" is the current day in the club's time zone, not the browser's
-	- Frontend: done
+	- "Today" is the current day in the club's time zone, not the browser's. It's shown beside the "Today" heading, not on the cards
+	- The "New" card always comes first. When there are no events today, it fills the row and says so
+	- Cards that don't fit scroll sideways, and fade out near an edge that has more cards past it
+	- Frontend: done (src/components/EventsOverview.tsx)
 	- Backend: done (`today` in `GET /api/events`)
+- List is ordered by date, latest at the top, so future events come before past ones
+	- Events on the same day are grouped beside one calendar tile with their date
+	- A divider separates future events from past ones
+	- Frontend: done (src/components/EventTimeline.tsx)
+	- Backend: done (as `GET /api/events`)
 - Clicking a card or row opens that event's Event Modal
 	- Frontend: not started
-- "New" button launches a New Event Modal
+- "New" card launches a New Event Modal
 	- Frontend: not started
 - Officers only for now, including the modals below. The README also lets leads create events and check in members for their own project; that comes later
 
@@ -232,7 +236,7 @@ Like stated in the README, remember that any feature is available per-role by a 
 - Implementation: not started
 - Reachable by clicking a card or row in the Events Dashboard
 - Shown as modal above the Events Dashboard
-- Displays the same information as the event's card, plus a table of every member who attended or reserved
+- Displays the event's name, date, project and attendance, plus a table of every member who attended or reserved
 	- Columns: full name, paid dues for the term the event is in, and status
 	- The status column only appears if the event has any reservations:
 		- "Attended": reserved and came
