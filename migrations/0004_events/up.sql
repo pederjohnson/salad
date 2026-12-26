@@ -4,8 +4,7 @@
 -- Names can repeat (every "General Meeting" is its own event), so events are
 -- identified by `id`.
 --
--- Deleting an event deletes its reservations, but an event with attendance
--- cannot be deleted.
+-- An event with attendance or reservations can't be deleted.
 CREATE TABLE events (
 	id          UUID     PRIMARY KEY DEFAULT gen_random_uuid(),
 	name        TEXT     NOT NULL,
@@ -23,7 +22,7 @@ CREATE INDEX events_project_idx ON events (project);
 -- The primary key allows at most one per member per event.
 CREATE TABLE reservations (
 	net_id    VARCHAR(9)   NOT NULL REFERENCES members (net_id) ON UPDATE CASCADE ON DELETE RESTRICT,
-	event_id  UUID         NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+	event_id  UUID         NOT NULL REFERENCES events (id) ON DELETE RESTRICT,
 	time      TIMESTAMPTZ  NOT NULL DEFAULT now(),
 	PRIMARY KEY (event_id, net_id)
 );

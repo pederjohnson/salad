@@ -12,9 +12,8 @@
 //!   and removes the members whose NetIDs are in `remove_members`. Removing a
 //!   member deletes both their attendance and their reservation. All of it is
 //!   one transaction, so either everything is saved or nothing is.
-//! - `DELETE /api/events/{id}` refuses if anyone attended or reserved. The
-//!   database only refuses for attendance: it deletes reservations along with
-//!   the event, so check for those here.
+//! - `DELETE /api/events/{id}` deletes the event. The database refuses if
+//!   anyone attended or reserved (migrations/0004_events).
 //! - `POST /api/events/{id}/reservations` reserves a spot for a member. Only
 //!   before the event's date.
 //! - `POST /api/events/{id}/attendance` checks a member in. Only from the

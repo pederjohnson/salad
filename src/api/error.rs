@@ -45,13 +45,16 @@ impl IntoResponse for AppError {
 
 /// Breaking one of the database's rules (a UNIQUE, CHECK, foreign key, or NOT
 /// NULL constraint) is the client's fault, so it becomes a 409 or 400 with a
-/// message from `constraint_message`. Anything else is a 500.
+/// message from `constraint_message`. `RestrictViolation` is for deleting
+/// something that an `ON DELETE RESTRICT` foreign key still refers to. Anything
+/// else is a 500.
 impl From<DieselError> for AppError {
 	fn from(e: DieselError) -> Self {
 		if let DieselError::DatabaseError(kind, info) = &e {
 			let constraint = info.constraint_name().unwrap_or_default();
 			match kind {
-				DatabaseErrorKind::UniqueViolation => {
+				DatabaseErrorKind::UniqueViolation
+				| DatabaseErrorKind::RestrictViolation => {
 					return AppError::Conflict(constraint_message(constraint));
 				}
 				DatabaseErrorKind::CheckViolation
@@ -84,6 +87,9 @@ fn constraint_message(name: &str) -> &'static str {
 		"members_discord_id_check" => "The Discord ID should be digits only",
 		"members_major_fkey" => "No such major", // TO DO: auto-add major?
 		"staff_project_fkey" => "No such project", // TO DO: role drop-down in the Member Modal
+		"attendance_event_id_fkey" | "reservations_event_id_fkey" => {
+			"Cannot delete an event with attendees or reservations"
+		}
 		_ => {
 			tracing::warn!("no message for database constraint {name:?}");
 			"That doesn't fit the existing data"
