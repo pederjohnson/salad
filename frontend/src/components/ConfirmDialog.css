@@ -1,0 +1,27 @@
+/* ConfirmDialog */
+
+.confirm-dialog {
+	width: min(26rem, calc(100vw - 2rem));
+	padding: 1.5rem;
+	border: none;
+	border-radius: 0.75rem;
+	background: var(--card);
+	color: inherit;
+	box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+}
+
+.confirm-dialog::backdrop {
+	background: rgb(0 0 0 / 35%);
+}
+
+.confirm-dialog h2 {
+	margin: 0;
+	font-size: 1.2rem;
+}
+
+.confirm-dialog form {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	margin-top: 1.5rem;
+}

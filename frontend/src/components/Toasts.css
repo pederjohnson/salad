@@ -1,17 +1,24 @@
 /* Toasts: a column of cards floating at the top center of the page */
 
 .toasts {
-	position: fixed;
 	top: 1rem;
-	left: 50%;
-	z-index: 10;
+	bottom: auto;
+	width: min(28rem, calc(100vw - 2rem));
+	margin: 0 auto;
+	padding: 0;
+	/* Not hidden, which would cut off the shadows */
+	overflow: visible;
+	border: none;
+	background: none;
+	/* Clicks between the cards reach the page underneath */
+	pointer-events: none;
+}
+
+/* Only while open: a closed popover has to stay hidden */
+.toasts:popover-open {
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
-	width: min(28rem, calc(100vw - 2rem));
-	translate: -50% 0;
-	/* Clicks between the cards reach the page underneath */
-	pointer-events: none;
 }
 
 .toast {

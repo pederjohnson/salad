@@ -1,6 +1,6 @@
 import CircleAlert from "@lucide/solid/icons/circle-exclamation-point";
 import X from "@lucide/solid/icons/x";
-import { For, onSettled } from "solid-js";
+import { createEffect, For, onSettled } from "solid-js";
 import { dismissToast, showError, toasts } from "../lib/toasts";
 import "./Toasts.css";
 
@@ -21,8 +21,20 @@ export default function Toasts() {
 		};
 	});
 
+	// An open <dialog> is in the browser's "top layer", above every z-index. A
+	// popover joins that layer too, and the last to be shown is in front. While
+	// a dialog is open, a toast can't be dismissed, only waited out.
+	let container!: HTMLDivElement;
+	createEffect(
+		() => toasts().length,
+		(count) => {
+			container.hidePopover();
+			if (count > 0) container.showPopover();
+		},
+	);
+
 	return (
-		<div class="toasts">
+		<div class="toasts" popover="manual" ref={container}>
 			<For each={toasts()}>
 				{(toast) => (
 					<div class="toast" role="alert">

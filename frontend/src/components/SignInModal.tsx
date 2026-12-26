@@ -3,6 +3,7 @@ import { createEffect, createSignal, onSettled, Show } from "solid-js";
 import IdCard from "@lucide/solid/icons/id-card";
 import KeyRound from "@lucide/solid/icons/key-round";
 import { api, ApiError } from "../lib/api";
+import { cleanNetId } from "../lib/members";
 import OtpInput from "./OtpInput";
 import "./SignInModal.css";
 
@@ -101,9 +102,7 @@ export default function SignInModal(props: {
 				onInput={(e) => {
 					// Letters and digits only. Write the cleaned text back,
 					// since an unchanged signal won't revert the input.
-					const next = e.currentTarget.value
-						.replace(/[^a-z0-9]/gi, "")
-						.slice(0, 9);
+					const next = cleanNetId(e.currentTarget.value);
 					e.currentTarget.value = next;
 					// A sent code belongs to the old NetID, so hide the code form.
 					if (next !== netId()) setCodeSent(false);

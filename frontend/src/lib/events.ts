@@ -12,6 +12,40 @@ export type EventSummary = {
 	attendance: number;
 };
 
+/** The parts of an event that can be edited. */
+export type EventFields = {
+	name: string;
+	date: string;
+	project: string | null;
+	/** Whether members can check in by scanning the event's QR code. */
+	qr_allowed: boolean;
+};
+
+/** One member who attended or reserved, or both. */
+export type EventMember = {
+	net_id: string;
+	first_name: string;
+	last_name: string;
+	/** Whether they paid dues for the term the event is in. */
+	paid: boolean;
+	attended: boolean;
+	reserved: boolean;
+};
+
+/** TO DO: `GET /api/events/{id}`, which doesn't exist yet. */
+export type EventDetails = EventFields & {
+	id: string;
+	members: EventMember[];
+};
+
+export type MemberStatus = "attended" | "walk-in" | "reserved" | "missing";
+
+/** `past` is whether the event's day is over. */
+export function memberStatus(member: EventMember, past: boolean): MemberStatus {
+	if (member.attended) return member.reserved ? "attended" : "walk-in";
+	return past ? "missing" : "reserved";
+}
+
 /** One project of `GET /api/events`: `Project` in src/domain/projects.rs. */
 export type Project = {
 	name: string;

@@ -7,6 +7,7 @@ import {
 	type Project,
 	projectColor,
 } from "../lib/events";
+import { paths } from "../router";
 import EventTimeline from "./EventTimeline";
 import "./EventsOverview.css";
 
@@ -64,11 +65,11 @@ function NewEventCard() {
 	);
 }
 
-// TO DO: open the event's Event Modal.
 function EventCard(props: { event: EventSummary; projects: Project[] }) {
 	return (
-		<button
-			type="button"
+		<a
+			href={paths.events(props.event.id)}
+			noscroll
 			class="event-card"
 			style={{ "--color": projectColor(props.event.project, props.projects) }}
 		>
@@ -80,6 +81,6 @@ function EventCard(props: { event: EventSummary; projects: Project[] }) {
 			<span class="event-attendance">
 				<strong>{props.event.attendance}</strong> attended
 			</span>
-		</button>
+		</a>
 	);
 }

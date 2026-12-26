@@ -6,6 +6,7 @@ import TriangleExclamationPoint from "@lucide/solid/icons/triangle-exclamation-p
 import BadgeCheck from "@lucide/solid/icons/badge-check";
 import Funnel from "@lucide/solid/icons/funnel";
 import type { MemberSummary } from "../lib/members";
+import PaidIcon from "./PaidIcon";
 import RoleBadge from "./RoleBadge";
 import "./MembersTable.css";
 import "./Table.css";
@@ -32,24 +33,6 @@ function nextSort(sort: Sort, column: SortColumn): Sort {
 	if (sort?.column !== column) return { column, descending: false };
 	return sort.descending ? null : { column, descending: true };
 }
-
-// Functions, not plain JSX values: a JSX value is a single DOM node, which
-// can only be in one row at a time.
-const PaidIcon = () => (
-	<span class="paid-icon paid" role="img" aria-label="Paid" title="Paid">
-		<BadgeCheck />
-	</span>
-);
-const UnpaidIcon = () => (
-	<span
-		class="paid-icon unpaid"
-		role="img"
-		aria-label="Not paid"
-		title="Not paid"
-	>
-		<TriangleExclamationPoint />
-	</span>
-);
 
 /**
  * Every member in a table, with search, a paid filter and sortable columns.
@@ -175,7 +158,9 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 									<td>{member.net_id}</td>
 									<td>{member.first_name}</td>
 									<td>{member.last_name}</td>
-									<td>{member.paid ? <PaidIcon /> : <UnpaidIcon />}</td>
+									<td>
+										<PaidIcon paid={member.paid} />
+									</td>
 									<td>
 										<RoleBadge role={member} />
 									</td>

@@ -1,0 +1,25 @@
+/* PaidIcon: a small circle, green if paid and yellow if not */
+
+.paid-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+}
+
+/* The Lucide icon, about 60% of the circle so it has room around it */
+.paid-icon svg {
+	width: 0.9rem;
+	height: 0.9rem;
+}
+
+.paid-icon.paid {
+	background: #dcf3e3;
+	color: #1d7a3a;
+}
+
+.paid-icon.unpaid {
+	background: #fdf0c4;
+	color: #946200;
+}

@@ -87,13 +87,14 @@
 	}
 }
 
-/* Undo the look that App.css gives every button */
+/* Links, except for "New", which is a button. Undo the look of both. */
 .event-card,
 .event-row {
 	background: none;
 	color: inherit;
 	font-weight: 400;
 	text-align: left;
+	text-decoration: none;
 }
 
 /* Three cards grow to exactly fill the page's width beside "New". With more,

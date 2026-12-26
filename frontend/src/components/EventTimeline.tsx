@@ -6,6 +6,7 @@ import {
 	type Project,
 	projectColor,
 } from "../lib/events";
+import { paths } from "../router";
 import "./EventTimeline.css";
 
 /**
@@ -83,7 +84,6 @@ function DateTile(props: { date: string }) {
 	);
 }
 
-// TO DO: open the event's Event Modal.
 function EventRow(props: {
 	event: EventSummary;
 	color: string;
@@ -93,8 +93,9 @@ function EventRow(props: {
 	const clubWide = () => props.event.project === null;
 
 	return (
-		<button
-			type="button"
+		<a
+			href={paths.events(props.event.id)}
+			noscroll
 			class="event-row"
 			style={{ "--color": props.color, "--track": props.track }}
 		>
@@ -114,6 +115,6 @@ function EventRow(props: {
 					<strong>{props.event.attendance}</strong> attended
 				</span>
 			</span>
-		</button>
+		</a>
 	);
 }
