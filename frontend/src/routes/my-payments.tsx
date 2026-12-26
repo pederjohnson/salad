@@ -1,5 +1,7 @@
 import { Title } from "@solidjs/meta";
 
+// TO DO: plan this page. Members will pay their dues and see the terms they've
+// paid for here.
 export default function Pay() {
 	return (
 		<main>

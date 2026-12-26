@@ -14,6 +14,9 @@ import "./EventsOverview.css";
 /**
  * Today's events as a row of cards, above every other event. The API's order is
  * kept (latest first), so future events come before past ones.
+ *
+ * "Today" is the club's day, which comes from the backend, not the browser's.
+ * Clicking an event opens its EventModal.
  */
 export default function EventsOverview(props: { list: EventList }) {
 	const todays = createMemo(() =>
@@ -55,7 +58,15 @@ export default function EventsOverview(props: { list: EventList }) {
 	);
 }
 
-// TO DO: open a New Event Modal.
+/**
+ * Always the first card. With no events today it fills the row and says so (see
+ * EventsOverview.css).
+ *
+ * TO DO: open the New Event Modal. It's an EventModal that is already in editing
+ * mode, with blank fields and no members table. "Create Event" takes the place
+ * of "Update", and sends `POST /api/events`. When that succeeds, the modal
+ * becomes the new event's EventModal without closing.
+ */
 function NewEventCard() {
 	return (
 		<button type="button" class="event-card new">

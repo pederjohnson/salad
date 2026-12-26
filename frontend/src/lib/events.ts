@@ -38,6 +38,13 @@ export type EventDetails = EventFields & {
 	members: EventMember[];
 };
 
+/**
+ * - "attended": reserved and came
+ * - "walk-in": came without reserving
+ * - "reserved": reserved and hasn't come yet
+ * - "missing": reserved but didn't come. Replaces "reserved" the day after the
+ *   event
+ */
 export type MemberStatus = "attended" | "walk-in" | "reserved" | "missing";
 
 /** `past` is whether the event's day is over. */

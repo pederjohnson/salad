@@ -111,7 +111,7 @@ impl MemberChanges {
 /// a member: returns `false` if `net_id` isn't one. `changes` must not be
 /// empty, or Diesel refuses to build the query.
 ///
-/// A new NetID carries over to their staff row, payments and sessions
+/// A new NetID carries over to their staff row, payments, and sessions
 /// (`ON UPDATE CASCADE`).
 pub async fn update_member(
 	conn: &mut AsyncPgConnection,

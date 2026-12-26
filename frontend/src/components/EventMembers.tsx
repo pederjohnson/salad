@@ -12,6 +12,15 @@ import "./Table.css";
  * The right side of the Event Modal: everyone who attended or reserved, under
  * an input that adds one more. While editing, that input is disabled and each
  * member has a button that marks them to be removed.
+ *
+ * Before the event's day, adding a member reserves a spot for them. From that
+ * day on it checks them in, and reservations are no longer accepted.
+ *
+ * The status column is left out if nobody reserved, since everyone would be a
+ * walk-in.
+ *
+ * TO DO: show errors next to the input (no such member, already reserved,
+ * already checked in).
  */
 export default function EventMembers(props: {
 	members: EventMember[];

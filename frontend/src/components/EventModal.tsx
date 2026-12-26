@@ -22,7 +22,8 @@ import QrCode from "./QrCode";
 import { StatusIcon } from "./StatusBadge";
 import "./EventModal.css";
 
-// TO DO: talk to the backend. Until then, nothing here is saved.
+// TO DO: talk to the backend. Until then, nothing here is saved. The endpoints
+// it needs are listed in src/api/events.rs.
 const notConnected = () =>
 	showError(new Error("The event modal isn't connected to the backend yet"));
 
@@ -31,7 +32,12 @@ const notConnected = () =>
  * event's ID is in the address, so closing it means going to /events.
  *
  * Edits are kept here until "Update" is clicked: the event's fields in
- * `draft`, and the members to remove in `removed`.
+ * `draft`, and the members to remove in `removed`. "Update" sends both in one
+ * request, so either everything is saved or nothing is. "Cancel" discards them
+ * without asking, but closing the modal asks first.
+ *
+ * Removing a member deletes both their attendance and their reservation. An
+ * event can only be deleted once it has neither.
  */
 export default function EventModal(props: {
 	event: EventDetails;
@@ -364,7 +370,12 @@ function FieldsForm(props: {
 	);
 }
 
-/** The QR code: a link to its own page, or a checkbox under it in editing. */
+/**
+ * The QR code: a link to its own page, or a checkbox under it in editing.
+ *
+ * TO DO: the /check-in/{id} page it opens doesn't exist yet (see
+ * routes/qr/[id].tsx).
+ */
 function CheckInCode(props: {
 	id: string;
 	editing: boolean;

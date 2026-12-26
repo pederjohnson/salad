@@ -6,7 +6,10 @@ import type { MemberSummary } from "../lib/members";
 import { SessionContext } from "../lib/session";
 import { describeError } from "../lib/toasts";
 
-// The Full Members List (see ROADMAP.md). Officers only.
+// The Members List: every member in the database, active or not. Officers only.
+//
+// They're all loaded in one request, so the table can search, filter, and sort
+// in the browser. About 1,400 members is about 140 KB, so no paging is needed.
 export default function Members() {
 	const session = useContext(SessionContext);
 

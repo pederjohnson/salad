@@ -81,7 +81,7 @@ struct OldProfile {
 }
 
 /// Step 2: `members`. A user without a profile is still imported, with no
-/// Discord ID, card ID or major.
+/// Discord ID, card ID, or major.
 fn import_members(conn: &mut PgConnection) -> Result<(), Box<dyn Error>> {
 	let users: Vec<OldUser> = read_csv("auth_user")?;
 	let mut profiles: HashMap<i32, OldProfile> = read_csv("core_userprofile")?

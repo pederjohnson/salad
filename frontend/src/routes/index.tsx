@@ -3,7 +3,10 @@ import { useContext } from "solid-js";
 import { SessionContext } from "../lib/session";
 import { paths } from "../router";
 
-// The Main Dashboard. TO DO: the first real cards (see ROADMAP.md).
+// The Main Dashboard: the landing page after signing in. It's a grid of cards,
+// and each role can add its own, for quick insights and pressing actions.
+//
+// TO DO: decide the first real cards.
 export default function Dashboard() {
 	const session = useContext(SessionContext);
 

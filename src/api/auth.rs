@@ -6,6 +6,13 @@
 //! 2. `POST /api/auth/verify` with `{"net_id": ..., "code": "123456"}`
 //!    returns `{"token": ..., "expires_at": ...}`.
 //! 3. Send `Authorization: Bearer <token>` on later requests.
+//!
+//! - `GET /api/auth/me` says who is signed in, and their role.
+//! - `POST /api/auth/signout` ends this session, but not the member's others.
+//!
+//! A code lasts 10 minutes and allows 5 wrong guesses, and a new one can be
+//! sent every 60 seconds. A session lasts 14 days. Those rules are enforced by
+//! the database, in migrations/0003_auth.
 
 use axum::{
 	Json, Router,
@@ -95,6 +102,8 @@ struct SessionResponse {
 	expires_at: DateTime<Utc>,
 }
 
+/// A wrong, expired, or used-up code, and a NetID that isn't a member's, all
+/// answer 401 with the same message.
 async fn verify_code(
 	Db(mut conn): Db,
 	Json(body): Json<VerifyRequest>,

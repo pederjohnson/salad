@@ -1,6 +1,12 @@
 import { Title } from "@solidjs/meta";
 
-// TO DO: show the event's QR code as large as the screen allows.
+// An event's QR code, for members to scan at the event. Reached by clicking the
+// code in the EventModal.
+//
+// QR check-in is on the back burner: everything else comes first. TO DO:
+// - Show the code as large as the screen allows.
+// - Plan and build /check-in/{id}, the page the code opens. Members have to sign
+//   in there, so it depends on sign-in codes being emailed (src/api/auth.rs).
 export default function EventQr() {
 	return (
 		<main>

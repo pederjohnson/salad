@@ -5,7 +5,10 @@ import { SessionContext } from "../lib/session";
 import { DropdownMenu, MenuItem } from "./DropdownMenu";
 import RoleBadge from "./RoleBadge";
 
-/** The right-most nav button: who's signed in, and Sign Out. */
+/**
+ * The right-most nav button: who's signed in and their role, and Sign Out,
+ * which ends the session on this device only.
+ */
 export default function UserMenu() {
 	const session = useContext(SessionContext);
 

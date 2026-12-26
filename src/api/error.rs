@@ -43,7 +43,7 @@ impl IntoResponse for AppError {
 	}
 }
 
-/// Breaking one of the database's rules (a UNIQUE, CHECK, foreign key or NOT
+/// Breaking one of the database's rules (a UNIQUE, CHECK, foreign key, or NOT
 /// NULL constraint) is the client's fault, so it becomes a 409 or 400 with a
 /// message from `constraint_message`. Anything else is a 500.
 impl From<DieselError> for AppError {
@@ -83,7 +83,7 @@ fn constraint_message(name: &str) -> &'static str {
 		}
 		"members_discord_id_check" => "The Discord ID should be digits only",
 		"members_major_fkey" => "No such major", // TO DO: auto-add major?
-		"staff_project_fkey" => "No such project", // TO DO: frontend staff table
+		"staff_project_fkey" => "No such project", // TO DO: role drop-down in the Member Modal
 		_ => {
 			tracing::warn!("no message for database constraint {name:?}");
 			"That doesn't fit the existing data"

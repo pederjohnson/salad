@@ -12,7 +12,7 @@ const SHAKE: Keyframe[] = [0, -8, 8, -6, 6, -3, 0].map((x) => ({
 
 /**
  * A 6-digit code shown as two groups of three boxes. One real <input> lies
- * invisibly over the boxes, so typing, pasting and one-time-code autofill all
+ * invisibly over the boxes, so typing, pasting, and one-time-code autofill all
  * work as usual; the boxes only draw its value.
  */
 export default function OtpInput(props: {

@@ -9,7 +9,10 @@ import "./SignInModal.css";
 
 /**
  * The Sign-In Screen: a NetID, then the 6-digit code emailed to that NetID.
- * Calls `onSignedIn` with the session token.
+ * Calls `onSignedIn` with the session token. App shows this in place of every
+ * page while nobody is signed in.
+ *
+ * The rules for codes and sessions are in src/api/auth.rs.
  */
 export default function SignInModal(props: {
 	onSignedIn: (token: string) => void;
@@ -67,7 +70,7 @@ export default function SignInModal(props: {
 				});
 				return session.token;
 			} catch (e) {
-				// Wrong, expired and used-up codes all answer 401. The code form
+				// Wrong, expired, and used-up codes all answer 401. The code form
 				// shows this itself, so it isn't an error message.
 				if (e instanceof ApiError && e.status === 401) {
 					setWrongCodes((n) => n + 1);

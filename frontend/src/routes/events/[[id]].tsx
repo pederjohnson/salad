@@ -9,7 +9,10 @@ import { SessionContext } from "../../lib/session";
 import { describeError } from "../../lib/toasts";
 import { paths } from "../../router";
 
-// The Events Dashboard (see ROADMAP.md). Officers only for now.
+// The Events Dashboard: every event, future and past. Officers only for now.
+//
+// TO DO: leads should be able to create events and check in members for their
+// own project (see README.md).
 //
 // The brackets in this file's name make the ID optional, so it's the page for
 // both /events and /events/{id}. Opening an event only changes the ID, which

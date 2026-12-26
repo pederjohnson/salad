@@ -2,6 +2,23 @@
 //!
 //! - `GET /api/events` lists every event with how many members came, and every
 //!   project with its color.
+//!
+//! TO DO, for the Event Modal (frontend/src/components/EventModal.tsx):
+//!
+//! - `GET /api/events/{id}`: the event, with every member who attended or
+//!   reserved, and whether they paid dues for the term the event is in.
+//! - `POST /api/events` creates an event.
+//! - `PATCH /api/events/{id}` changes its name, date, project, or `qr_allowed`,
+//!   and removes the members whose NetIDs are in `remove_members`. Removing a
+//!   member deletes both their attendance and their reservation. All of it is
+//!   one transaction, so either everything is saved or nothing is.
+//! - `DELETE /api/events/{id}` refuses if anyone attended or reserved. The
+//!   database only refuses for attendance: it deletes reservations along with
+//!   the event, so check for those here.
+//! - `POST /api/events/{id}/reservations` reserves a spot for a member. Only
+//!   before the event's date.
+//! - `POST /api/events/{id}/attendance` checks a member in. Only from the
+//!   event's date on.
 
 use axum::{Json, Router, routing::get};
 use chrono::NaiveDate;

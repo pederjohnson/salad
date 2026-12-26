@@ -35,8 +35,16 @@ function nextSort(sort: Sort, column: SortColumn): Sort {
 }
 
 /**
- * Every member in a table, with search, a paid filter and sortable columns.
- * All of it runs in the browser, on the list it's given.
+ * Every member in a table, with search, a paid filter, and sortable columns.
+ * All of it runs in the browser, on the list it's given. A filter that doesn't
+ * belong to a column goes above the header row, beside the search box.
+ *
+ * TO DO:
+ * - Clicking a row opens that member's MemberModal.
+ * - A "New" button beside the search box opens a NewMemberModal.
+ * - Filter by whether they've been active in any events this semester. The
+ *   backend doesn't send this yet, but the tables exist (migrations/0004_events).
+ * - Tolerate typos in the search.
  */
 export default function MembersTable(props: { members: MemberSummary[] }) {
 	const [search, setSearch] = createSignal("");
@@ -113,7 +121,7 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 			<div class="table-frame">
 				<table class="data-table">
 					{/* Fixed widths, so filtering rows never resizes the columns. Paid
-					    and Role are just wide enough for their header, icon or widest
+					    and Role are just wide enough for their header, icon, or widest
 					    badge, plus padding. The two names split what's left. */}
 					<colgroup>
 						<col style={{ width: "18%" }} />
