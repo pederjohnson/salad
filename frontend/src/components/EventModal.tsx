@@ -6,15 +6,16 @@ import X from "@lucide/solid/icons/x";
 import { Title } from "@solidjs/meta";
 import { useBeforeLeave, useNavigate } from "@solidjs/router";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { api } from "../lib/api";
 import {
 	type EventDetails,
 	type EventFields,
 	formatEventDate,
 	memberStatus,
+	NEW_EVENT,
 	type Project,
 	projectColor,
 } from "../lib/events";
-import { showError } from "../lib/toasts";
 import { paths } from "../router";
 import ConfirmDialog from "./ConfirmDialog";
 import EventMembers from "./EventMembers";
@@ -22,43 +23,49 @@ import QrCode from "./QrCode";
 import { StatusIcon } from "./StatusBadge";
 import "./EventModal.css";
 
-// TO DO: talk to the backend. Until then, nothing here is saved. The endpoints
-// it needs are listed in src/api/events.rs.
-const notConnected = () =>
-	showError(new Error("The event modal isn't connected to the backend yet"));
-
 /**
  * One event, with everyone who attended or reserved. Shown for as long as the
  * event's ID is in the address, so closing it means going to /events.
  *
  * Edits are kept here until "Update" is clicked: the event's fields in
  * `draft`, and the members to remove in `removed`. "Update" sends both in one
- * request, so either everything is saved or nothing is. "Cancel" discards them
- * without asking, but closing the modal asks first.
+ * `PATCH /api/events/{id}`, so either everything is saved or nothing is.
+ * "Cancel" discards them without asking, but closing the modal asks first.
  *
  * Removing a member deletes both their attendance and their reservation. An
  * event can only be deleted once it has neither.
+ *
+ * Given `NEW_EVENT`, this is the New Event Modal: always editing, with blank
+ * fields and no members. "Create Event" takes the place of "Update". It then
+ * goes to the new event's address, and this same modal shows that event.
  */
 export default function EventModal(props: {
 	event: EventDetails;
 	today: string;
 	projects: Project[];
+	/** Loads the event and the dashboard again. */
+	onChange: () => void;
 }) {
 	const navigate = useNavigate();
+	const isNew = () => props.event.id === NEW_EVENT.id;
+	const title = () => (isNew() ? "New event" : props.event.name);
 	const past = () => props.event.date < props.today;
 
-	const [editing, setEditing] = createSignal(false);
+	// Starts over when the new event has been created
+	const [editing, setEditing] = createSignal<boolean>(() => isNew());
 	// Starts over from the event itself whenever that changes
 	const [draft, setDraft] = createSignal<EventFields>(() => props.event);
 	const [removed, setRemoved] = createSignal<string[]>([]);
-	const unsaved = createMemo(
-		() =>
-			removed().length > 0 ||
-			draft().name !== props.event.name ||
-			draft().date !== props.event.date ||
-			draft().project !== props.event.project ||
-			draft().qr_allowed !== props.event.qr_allowed,
-	);
+	// The fields that were edited, which are the only ones sent
+	const changes = createMemo(() => {
+		const before = toRequest(props.event);
+		const after = Object.entries(toRequest(draft()));
+		return Object.fromEntries(
+			after.filter(([key, value]) => value !== before[key]),
+		);
+	});
+	const unsaved = () =>
+		removed().length > 0 || Object.keys(changes()).length > 0;
 
 	const toggleRemoved = (netId: string) =>
 		setRemoved((ids) =>
@@ -71,17 +78,76 @@ export default function EventModal(props: {
 		setEditing(false);
 	};
 
+	// Disables the buttons while a request runs, so that a double click can't
+	// create two events or check someone in twice. Errors become toasts (see lib/toasts.ts).
+	const [busy, setBusy] = createSignal(false);
+	const send = async (method: string, path: string, body?: object) => {
+		setBusy(true);
+		try {
+			return await api<{ id: string }>(`/events${path}`, {
+				method,
+				body: JSON.stringify(body),
+			});
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	const create = async (draft: EventFields) => {
+		const { id } = await send("POST", "", toRequest(draft));
+		props.onChange();
+		// Replaces /events/new, so that the back button doesn't return to it
+		withoutAsking(() =>
+			navigate(paths.events(id), { scroll: false, replace: true }),
+		);
+	};
+
+	const update = async (id: string, changes: object, removed: string[]) => {
+		await send("PATCH", `/${id}`, { ...changes, remove_members: removed });
+		props.onChange();
+		discard();
+	};
+
+	const deleteEvent = async (id: string) => {
+		await send("DELETE", `/${id}`);
+		withoutAsking(() => navigate(paths.events(), { scroll: false }));
+		props.onChange();
+	};
+
+	// Before the event's day this reserves a spot. EventMembers shows the errors.
+	const addMember = async (id: string, upcoming: boolean, net_id: string) => {
+		await send("POST", `/${id}/${upcoming ? "reservations" : "attendance"}`, {
+			net_id,
+		});
+		props.onChange();
+	};
+
+	const upcoming = () => props.event.date > props.today;
+	const submit = () => {
+		if (isNew()) void create(draft());
+		else if (removed().length > 0) setPopup("save");
+		else void update(props.event.id, changes(), []);
+	};
+
 	const [popup, setPopup] = createSignal<"save" | "delete" | "leave">();
 
 	// Every way out of the modal is a navigation: the X, Escape, and the
 	// browser's back button. So this one guard covers all of them.
 	let leave = () => {};
+	let guarded = true;
 	useBeforeLeave((e) => {
-		if (!unsaved()) return;
+		if (!guarded || !unsaved()) return;
 		e.preventDefault();
 		leave = () => e.retry(true);
 		setPopup("leave");
 	});
+
+	// For after a save, when nothing would be lost
+	const withoutAsking = (go: () => void) => {
+		guarded = false;
+		go();
+		guarded = true;
+	};
 
 	// showModal() is what makes a <dialog> cover the page and keep the keyboard
 	// inside it. close() gives focus back to the link that opened it.
@@ -109,29 +175,36 @@ export default function EventModal(props: {
 
 	return (
 		<>
-			<Title>{props.event.name} | Comet Robotics</Title>
+			<Title>{title()} | Comet Robotics</Title>
 			<dialog
 				ref={dialog}
-				class="event-modal"
+				class={["event-modal", { new: isNew() }]}
 				closedby="none"
-				aria-label={props.event.name}
+				aria-label={title()}
 				style={{ "--color": projectColor(draft().project, props.projects) }}
 			>
 				<div class="modal-actions">
-					<Show
-						when={editing()}
-						fallback={
-							<button
-								type="button"
-								class="icon-button"
-								aria-label="Edit"
-								title="Edit"
-								onClick={() => setEditing(true)}
-							>
-								<Pen />
-							</button>
-						}
-					>
+					<Show when={isNew()}>
+						<button
+							type="submit"
+							form="event-fields"
+							disabled={busy() || !unsaved()}
+						>
+							Create Event
+						</button>
+					</Show>
+					<Show when={!isNew() && !editing()}>
+						<button
+							type="button"
+							class="icon-button"
+							aria-label="Edit"
+							title="Edit"
+							onClick={() => setEditing(true)}
+						>
+							<Pen />
+						</button>
+					</Show>
+					<Show when={!isNew() && editing()}>
 						<button
 							type="button"
 							class="icon-button danger"
@@ -148,7 +221,7 @@ export default function EventModal(props: {
 							class="icon-button primary"
 							aria-label="Update"
 							title="Update"
-							disabled={!unsaved()}
+							disabled={busy() || !unsaved()}
 						>
 							<SavePen />
 						</button>
@@ -179,17 +252,16 @@ export default function EventModal(props: {
 						fallback={<Overview event={props.event} past={past()} />}
 					>
 						<FieldsForm
+							title={isNew() ? "New event" : "Edit event"}
 							draft={draft()}
 							projects={props.projects}
 							onChange={(change) => setDraft((d) => ({ ...d, ...change }))}
-							onSubmit={() =>
-								removed().length > 0 ? setPopup("save") : notConnected()
-							}
+							onSubmit={submit}
 						/>
 					</Show>
 					<Show when={editing() || props.event.qr_allowed}>
 						<CheckInCode
-							id={props.event.id}
+							id={isNew() ? undefined : props.event.id}
 							editing={editing()}
 							allowed={draft().qr_allowed}
 							onAllow={(qr_allowed) => setDraft((d) => ({ ...d, qr_allowed }))}
@@ -197,15 +269,18 @@ export default function EventModal(props: {
 					</Show>
 				</section>
 
-				<EventMembers
-					members={props.event.members}
-					past={past()}
-					upcoming={props.event.date > props.today}
-					editing={editing()}
-					removed={removed()}
-					onToggleRemoved={toggleRemoved}
-					onAdd={notConnected}
-				/>
+				<Show when={!isNew()}>
+					<EventMembers
+						members={props.event.members}
+						past={past()}
+						upcoming={upcoming()}
+						editing={editing()}
+						busy={busy()}
+						removed={removed()}
+						onToggleRemoved={toggleRemoved}
+						onAdd={(netId) => addMember(props.event.id, upcoming(), netId)}
+					/>
+				</Show>
 			</dialog>
 
 			<Show when={popup() === "save"}>
@@ -216,7 +291,7 @@ export default function EventModal(props: {
 							: `Remove ${removed().length} members?`
 					}
 					confirmLabel="Remove and update"
-					onConfirm={notConnected}
+					onConfirm={() => void update(props.event.id, changes(), removed())}
 					onClose={() => setPopup(undefined)}
 				>
 					<p>
@@ -247,7 +322,7 @@ export default function EventModal(props: {
 					<ConfirmDialog
 						title={`Delete ${props.event.name}?`}
 						confirmLabel="Delete"
-						onConfirm={notConnected}
+						onConfirm={() => void deleteEvent(props.event.id)}
 						onClose={() => setPopup(undefined)}
 					>
 						<p>This can't be undone.</p>
@@ -256,6 +331,16 @@ export default function EventModal(props: {
 			</Show>
 		</>
 	);
+}
+
+/** An event's fields the way the API takes them, where "" means club-wide. */
+function toRequest(event: EventFields): Record<string, string | boolean> {
+	return {
+		name: event.name,
+		date: event.date,
+		project: event.project ?? "",
+		qr_allowed: event.qr_allowed,
+	};
 }
 
 /** The left side while not editing. */
@@ -308,6 +393,7 @@ const COUNT_LABELS = {
 
 /** The left side while editing. */
 function FieldsForm(props: {
+	title: string;
 	draft: EventFields;
 	projects: Project[];
 	onChange: (change: Partial<EventFields>) => void;
@@ -321,7 +407,7 @@ function FieldsForm(props: {
 				props.onSubmit();
 			}}
 		>
-			<h1>Edit event</h1>
+			<h1>{props.title}</h1>
 			<label>
 				Name
 				<input
@@ -371,20 +457,24 @@ function FieldsForm(props: {
 }
 
 /**
- * The QR code: a link to its own page, or a checkbox under it in editing.
+ * The QR code: a link to its own page, or a checkbox under it in editing. A new
+ * event only has the checkbox.
  *
  * TO DO: the /check-in/{id} page it opens doesn't exist yet (see
  * routes/qr/[id].tsx).
  */
 function CheckInCode(props: {
-	id: string;
+	/** Left out for a new event. */
+	id?: string;
 	editing: boolean;
 	allowed: boolean;
 	onAllow: (allowed: boolean) => void;
 }) {
 	// A phone that scans the code needs the whole address
 	const code = () => (
-		<QrCode url={`${window.location.origin}/check-in/${props.id}`} />
+		<Show when={props.id}>
+			{(id) => <QrCode url={`${window.location.origin}/check-in/${id()}`} />}
+		</Show>
 	);
 
 	return (
@@ -392,7 +482,7 @@ function CheckInCode(props: {
 			<Show
 				when={props.editing}
 				fallback={
-					<a href={paths.qr(props.id)}>
+					<a href={paths.qr(props.id ?? "")}>
 						{code()}
 						Click to enlarge
 					</a>

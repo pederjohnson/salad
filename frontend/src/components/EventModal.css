@@ -27,8 +27,16 @@
 	overflow: hidden;
 }
 
+/* Only the left side */
+.event-modal.new[open] {
+	grid-template-columns: minmax(0, 1fr);
+	width: min(30rem, calc(100vw - 2rem));
+	height: fit-content;
+}
+
 .modal-actions {
 	position: absolute;
+	z-index: 1;
 	top: 1rem;
 	right: 1rem;
 	display: flex;
@@ -231,6 +239,14 @@
 	display: flex;
 	align-items: center;
 	gap: 0.4rem;
+}
+
+.add-member .error {
+	width: 100%;
+}
+
+.add-member .error:empty {
+	display: none;
 }
 
 .add-member svg {

@@ -87,7 +87,7 @@
 	}
 }
 
-/* Links, except for "New", which is a button. Undo the look of both. */
+/* Undo the look of a link */
 .event-card,
 .event-row {
 	background: none;

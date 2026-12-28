@@ -4,6 +4,7 @@ import {
 	type EventList,
 	type EventSummary,
 	formatEventDate,
+	NEW_EVENT,
 	type Project,
 	projectColor,
 } from "../lib/events";
@@ -60,19 +61,15 @@ export default function EventsOverview(props: { list: EventList }) {
 
 /**
  * Always the first card. With no events today it fills the row and says so (see
- * EventsOverview.css).
- *
- * TO DO: open the New Event Modal. It's an EventModal that is already in editing
- * mode, with blank fields and no members table. "Create Event" takes the place
- * of "Update", and sends `POST /api/events`. When that succeeds, the modal
- * becomes the new event's EventModal without closing.
+ * EventsOverview.css). Opens the New Event Modal, which is an EventModal given
+ * `NEW_EVENT`.
  */
 function NewEventCard() {
 	return (
-		<button type="button" class="event-card new">
+		<a href={paths.events(NEW_EVENT.id)} noscroll class="event-card new">
 			<Plus />
 			<span class="card-name">New</span>
-		</button>
+		</a>
 	);
 }
 

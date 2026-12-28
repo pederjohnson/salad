@@ -87,6 +87,12 @@ fn constraint_message(name: &str) -> &'static str {
 		"members_discord_id_check" => "The Discord ID should be digits only",
 		"members_major_fkey" => "No such major", // TO DO: auto-add major?
 		"staff_project_fkey" => "No such project", // TO DO: role drop-down in the Member Modal
+		"events_project_fkey" => "No such project",
+		"attendance_net_id_fkey" | "reservations_net_id_fkey" => {
+			"No member with that NetID"
+		}
+		"attendance_pkey" => "They're already checked in",
+		"reservations_pkey" => "They already have a reservation",
 		"attendance_event_id_fkey" | "reservations_event_id_fkey" => {
 			"Cannot delete an event with attendees or reservations"
 		}

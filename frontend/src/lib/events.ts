@@ -12,7 +12,7 @@ export type EventSummary = {
 	attendance: number;
 };
 
-/** The parts of an event that can be edited. */
+/** The parts of an event that can be edited: `EventFields` in the same file. */
 export type EventFields = {
 	name: string;
 	date: string;
@@ -21,7 +21,7 @@ export type EventFields = {
 	qr_allowed: boolean;
 };
 
-/** One member who attended or reserved, or both. */
+/** One member who attended or reserved, or both: `EventMember` there too. */
 export type EventMember = {
 	net_id: string;
 	first_name: string;
@@ -32,10 +32,24 @@ export type EventMember = {
 	reserved: boolean;
 };
 
-/** TO DO: `GET /api/events/{id}`, which doesn't exist yet. */
+/** `GET /api/events/{id}`: `EventDetail` in src/domain/events.rs. */
 export type EventDetails = EventFields & {
 	id: string;
+	/** Latest to check in first, then those who only reserved. */
 	members: EventMember[];
+};
+
+/**
+ * What the New Event Modal starts from. Its ID puts it at /events/new, so it
+ * opens and closes by address like any other event.
+ */
+export const NEW_EVENT: EventDetails = {
+	id: "new",
+	name: "",
+	date: "",
+	project: null,
+	qr_allowed: false,
+	members: [],
 };
 
 /**

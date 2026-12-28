@@ -1,10 +1,17 @@
 import { Title } from "@solidjs/meta";
 import { useParams } from "@solidjs/router";
-import { createMemo, Errored, Loading, Show, useContext } from "solid-js";
+import {
+	createMemo,
+	Errored,
+	Loading,
+	refresh,
+	Show,
+	useContext,
+} from "solid-js";
 import EventsOverview from "../../components/EventsOverview";
 import EventModal from "../../components/EventModal";
 import { api } from "../../lib/api";
-import type { EventList } from "../../lib/events";
+import { type EventDetails, type EventList, NEW_EVENT } from "../../lib/events";
 import { SessionContext } from "../../lib/session";
 import { describeError } from "../../lib/toasts";
 import { paths } from "../../router";
@@ -16,7 +23,8 @@ import { paths } from "../../router";
 //
 // The brackets in this file's name make the ID optional, so it's the page for
 // both /events and /events/{id}. Opening an event only changes the ID, which
-// keeps the dashboard as it is behind the Event Modal.
+// keeps the dashboard as it is behind the Event Modal. The New Event Modal is at
+// /events/new.
 export default function Events() {
 	const session = useContext(SessionContext);
 
@@ -49,7 +57,7 @@ function AllEvents() {
 			)}
 		>
 			<Loading fallback={<p class="muted">Loading events…</p>}>
-				<OpenEvent list={list()} />
+				<OpenEvent list={list()} onChange={() => refresh(list)} />
 				<EventsOverview list={list()} />
 			</Loading>
 		</Errored>
@@ -57,26 +65,40 @@ function AllEvents() {
 }
 
 /** The Event Modal for the event in the address, if there is one. */
-function OpenEvent(props: { list: EventList }) {
+function OpenEvent(props: {
+	list: EventList;
+	/** Loads the dashboard again. */
+	onChange: () => void;
+}) {
 	const params = useParams(paths.events);
-	// TO DO: load `GET /api/events/{id}` once it exists. Until then every event
-	// looks like it has no members and allows QR check-in.
-	const event = createMemo(() => {
-		const summary = props.list.events.find((e) => e.id === params.id);
-		return summary && { ...summary, qr_allowed: true, members: [] };
+	const open = createMemo(() => {
+		if (!params.id) return undefined;
+		if (params.id === NEW_EVENT.id) return NEW_EVENT;
+		return api<EventDetails>(`/events/${params.id}`);
 	});
 
+	// An event that fails to load doesn't take the dashboard down with it
 	return (
-		<Show when={params.id}>
-			<Show when={event()} fallback={<p class="error">No such event.</p>}>
-				{(event) => (
-					<EventModal
-						event={event()}
-						today={props.list.today}
-						projects={props.list.projects}
-					/>
-				)}
-			</Show>
-		</Show>
+		<Errored
+			fallback={(err) => (
+				<p class="error">Couldn't load the event: {describeError(err())}</p>
+			)}
+		>
+			<Loading>
+				<Show when={open()}>
+					{(event) => (
+						<EventModal
+							event={event()}
+							today={props.list.today}
+							projects={props.list.projects}
+							onChange={() => {
+								props.onChange();
+								refresh(open);
+							}}
+						/>
+					)}
+				</Show>
+			</Loading>
+		</Errored>
 	);
 }

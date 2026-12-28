@@ -115,7 +115,7 @@ async fn update(
 }
 
 /// For a column that can't be empty: trims it, and rejects an empty string.
-fn non_empty(
+pub(super) fn non_empty(
 	value: String,
 	empty_message: &'static str,
 ) -> Result<String, AppError> {
@@ -127,7 +127,7 @@ fn non_empty(
 }
 
 /// `non_empty` for a field that may be left out (`None`).
-fn required(
+pub(super) fn required(
 	value: Option<String>,
 	empty_message: &'static str,
 ) -> Result<Option<String>, AppError> {
@@ -136,7 +136,7 @@ fn required(
 
 /// For a nullable column edited in a text box: trims it, and treats an empty
 /// string as clearing it (`Some(None)`).
-fn clearable(value: Option<String>) -> Option<Option<String>> {
+pub(super) fn clearable(value: Option<String>) -> Option<Option<String>> {
 	value.map(|v| {
 		let v = v.trim();
 		(!v.is_empty()).then(|| v.to_string())

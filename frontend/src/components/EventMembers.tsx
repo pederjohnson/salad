@@ -2,6 +2,7 @@ import Trash from "@lucide/solid/icons/trash";
 import TrashOff from "@lucide/solid/icons/trash-off";
 import UserRoundPlus from "@lucide/solid/icons/user-round-plus";
 import { createSignal, For, Show } from "solid-js";
+import { ApiError } from "../lib/api";
 import { type EventMember, memberStatus } from "../lib/events";
 import { cleanNetId } from "../lib/members";
 import PaidIcon from "./PaidIcon";
@@ -19,8 +20,8 @@ import "./Table.css";
  * The status column is left out if nobody reserved, since everyone would be a
  * walk-in.
  *
- * TO DO: show errors next to the input (no such member, already reserved,
- * already checked in).
+ * If the member can't be added, the reason is shown under the input: there's no
+ * such member, or they already reserved or checked in.
  */
 export default function EventMembers(props: {
 	members: EventMember[];
@@ -29,13 +30,30 @@ export default function EventMembers(props: {
 	/** The event's day hasn't come yet. */
 	upcoming: boolean;
 	editing: boolean;
+	/** A request is running. */
+	busy: boolean;
 	/** NetIDs marked to be removed. */
 	removed: string[];
 	/** Marks a member to be removed, or unmarks them. */
 	onToggleRemoved: (netId: string) => void;
-	onAdd: (netId: string) => void;
+	onAdd: (netId: string) => Promise<void>;
 }) {
 	const [netId, setNetId] = createSignal("");
+	const [error, setError] = createSignal("");
+	let input!: HTMLInputElement;
+
+	const add = async (netId: string) => {
+		try {
+			await props.onAdd(netId);
+			setNetId("");
+			// Ready for the next member, even if the button was clicked
+			input.focus();
+		} catch (e) {
+			// 400 and 409 are about this member. Anything else becomes a toast.
+			if (!(e instanceof ApiError && [400, 409].includes(e.status))) throw e;
+			setError(e.message);
+		}
+	};
 	const hasReservations = () => props.members.some((m) => m.reserved);
 	const isRemoved = (netId: string) => props.removed.includes(netId);
 
@@ -46,11 +64,12 @@ export default function EventMembers(props: {
 				class={["add-member", { disabled: props.editing }]}
 				onSubmit={(e) => {
 					e.preventDefault();
-					props.onAdd(netId());
+					void add(netId());
 				}}
 			>
 				<label for="add-net-id">Add a member</label>
 				<input
+					ref={input}
 					id="add-net-id"
 					placeholder="NetID, like abc123456"
 					autocomplete="off"
@@ -61,12 +80,19 @@ export default function EventMembers(props: {
 						// revert the input.
 						e.currentTarget.value = cleanNetId(e.currentTarget.value);
 						setNetId(e.currentTarget.value);
+						setError("");
 					}}
 				/>
-				<button type="submit" disabled={props.editing || netId().length !== 9}>
+				<button
+					type="submit"
+					disabled={props.editing || props.busy || netId().length !== 9}
+				>
 					<UserRoundPlus />
 					{props.upcoming ? "Reserve" : "Check in"}
 				</button>
+				<span class="error" role="status">
+					{error()}
+				</span>
 			</form>
 			<div class="table-frame">
 				<table class="data-table">

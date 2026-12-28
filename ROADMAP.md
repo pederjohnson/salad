@@ -62,9 +62,9 @@ Nothing here is started or planned in detail. The [README](README.md#leads) list
 | New Member Modal | Add a member by hand | In progress: backend only | [NewMemberModal.tsx](frontend/src/components/NewMemberModal.tsx) |
 | Projects | See each project's events and attendance, and set its color and whether it's active | Not started | [projects.tsx](frontend/src/routes/projects.tsx) |
 | Terms | Set each semester's dates and dues | Not started | [terms.tsx](frontend/src/routes/terms.tsx) |
-| Events Dashboard | See today's, future, and past events | In progress: "New" does nothing yet | [events/[[id]].tsx](<frontend/src/routes/events/[[id]].tsx>) |
-| Event Modal | See who came, check members in, and edit the event | In progress: frontend only | [EventModal.tsx](frontend/src/components/EventModal.tsx) |
-| New Event Modal | Create an event | Not started | [EventsOverview.tsx](frontend/src/components/EventsOverview.tsx) |
+| Events Dashboard | See today's, future, and past events | Done | [events/[[id]].tsx](<frontend/src/routes/events/[[id]].tsx>) |
+| Event Modal | See who came, check members in, and edit the event | Done | [EventModal.tsx](frontend/src/components/EventModal.tsx) |
+| New Event Modal | Create an event | Done | [EventModal.tsx](frontend/src/components/EventModal.tsx) |
 
 # Where details go
 
