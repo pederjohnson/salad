@@ -7,7 +7,8 @@ use serde::Serialize;
 use uuid::Uuid;
 
 use crate::domain::payments::sql::has_paid_term;
-use crate::schema::{attendance, events, members, reservations, terms};
+use crate::domain::terms::term_on;
+use crate::schema::{attendance, events, members, reservations};
 
 mod sql {
 	use diesel::expression::functions::declare_sql_function;
@@ -118,14 +119,7 @@ pub async fn event_detail(
 		return Ok(None);
 	};
 
-	// The term the event is in: the latest one to start by its date.
-	let term: Option<String> = terms::table
-		.filter(terms::effective_date.le(fields.date))
-		.order(terms::effective_date.desc())
-		.select(terms::semester)
-		.first(conn)
-		.await
-		.optional()?;
+	let term = term_on(conn, fields.date).await?;
 	// An event from before the first term has none. Nobody has paid for a term
 	// that doesn't exist, so an empty name makes everyone unpaid.
 	let term = term.unwrap_or_default();

@@ -1,0 +1,141 @@
+/* MemberModal: the member's details on the left, their dues on the right */
+
+/* Tinted by role, which general members don't have a color for */
+.side-pane.member-pane {
+	--role-color: var(--muted);
+}
+
+.side-pane.member-pane.lead {
+	--role-color: #206694; /* the same blue as a lead's badge */
+	background: #e6eff5;
+}
+
+.side-pane.member-pane.officer {
+	--role-color: var(--accent);
+	background: #fbe9eb;
+}
+
+/* Covers the pane, to cut off the icon at its edges */
+.member-watermark {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	color: var(--role-color);
+	opacity: 0.13;
+	pointer-events: none;
+}
+
+.member-watermark svg {
+	position: absolute;
+	right: -4rem;
+	bottom: -3.75rem;
+	width: 13.75rem;
+	height: 13.75rem;
+}
+
+/* The first name is the largest text, with the last name under it */
+.member-pane header h1 {
+	font-size: 3rem;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+}
+
+.member-pane h1 span {
+	display: block;
+	font-size: 1.75rem;
+	font-weight: 400;
+}
+
+.member-role {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.6rem;
+	color: var(--role-color);
+	font-weight: 600;
+}
+
+.member-role svg {
+	flex: none;
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+.member-pane dl {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+	margin: 0;
+}
+
+.member-pane dt {
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+.member-pane dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+/* Yellow, or green if they paid */
+.dues {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	padding: 1rem;
+	border-radius: 0.75rem;
+	background: #fdf6dd;
+	color: var(--muted);
+	line-height: 1.35;
+}
+
+.dues.paid {
+	background: #eaf6ee;
+}
+
+.dues strong {
+	display: block;
+	color: var(--fg);
+	font-size: 1.125rem;
+}
+
+.dues .paid-icon {
+	flex: none;
+	width: 2.5rem;
+	height: 2.5rem;
+}
+
+.dues .paid-icon svg {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+.main-pane h3 {
+	margin: 0 0 -0.6rem;
+	font-size: 1rem;
+}
+
+.main-pane p {
+	margin: 0;
+}
+
+.data-table.payments {
+	min-width: 17.5rem;
+}
+
+.payments td:nth-child(2) {
+	text-transform: capitalize;
+}
+
+.payments :is(th, td):last-child {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 48rem) {
+	.data-table.payments :is(th, td) {
+		padding-inline: 0.5rem;
+		white-space: normal;
+	}
+}

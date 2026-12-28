@@ -5,8 +5,9 @@
 //!   current term.
 //! - `POST /api/members` creates a member.
 //! - `GET /api/members/{net_id}` has everything about one member.
-//! - `PATCH /api/members/{net_id}` changes some of a member's details. Roles
-//!   aren't changed here; they live in the staff table.
+//! - `PATCH /api/members/{net_id}` changes some of a member's details, or their
+//!   role. Officers can't change their own role, so there's always at least one
+//!   officer.
 
 use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};
 use serde::Deserialize;
@@ -15,6 +16,7 @@ use super::{AppError, AppState, Db, RequireOfficer, auth::normalize_net_id};
 use crate::domain::members::{
 	self, MemberChanges, MemberDetail, MemberSummary, NewMember,
 };
+use crate::domain::{auth::Role, projects};
 
 pub fn router() -> Router<AppState> {
 	Router::new()
@@ -84,12 +86,15 @@ struct UpdateRequest {
 	major: Option<String>,
 	/// An empty string clears it.
 	card_id: Option<String>,
+	/// `{"role": "member"}`, `{"role": "officer"}`, or
+	/// `{"role": "lead", "project": ...}`. The project must be active.
+	role: Option<Role>,
 }
 
 /// Responds 204 if the changes were saved, 404 if there's no such member,
 /// and 400 or 409 if a change is invalid (in which case nothing is saved).
 async fn update(
-	_: RequireOfficer,
+	RequireOfficer(me): RequireOfficer,
 	Db(mut conn): Db,
 	Path(net_id): Path<String>,
 	Json(body): Json<UpdateRequest>,
@@ -104,10 +109,18 @@ async fn update(
 		card_id: clearable(body.card_id),
 	};
 
-	if changes.is_empty() {
+	if changes.is_empty() && body.role.is_none() {
 		return Err(AppError::BadRequest("Nothing to change"));
 	}
-	if members::update_member(&mut conn, &net_id, changes).await? {
+	if body.role.is_some() && net_id == me.net_id {
+		return Err(AppError::BadRequest("You can't change your own role"));
+	}
+	if let Some(Role::Lead { project }) = &body.role
+		&& projects::is_active(&mut conn, project).await? == Some(false)
+	{
+		return Err(AppError::BadRequest("That project is inactive"));
+	}
+	if members::update_member(&mut conn, &net_id, changes, body.role).await? {
 		Ok(StatusCode::NO_CONTENT)
 	} else {
 		Err(AppError::NotFound("No member with that NetID"))

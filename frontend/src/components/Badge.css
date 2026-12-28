@@ -13,12 +13,6 @@
 	color: #495057;
 }
 
-.badge.member,
-.badge.lead,
-.badge.officer {
-	text-transform: capitalize;
-}
-
 /* The icon before the text, about the text's height */
 .badge svg {
 	width: 0.85rem;

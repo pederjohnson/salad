@@ -86,7 +86,7 @@ fn constraint_message(name: &str) -> &'static str {
 		}
 		"members_discord_id_check" => "The Discord ID should be digits only",
 		"members_major_fkey" => "No such major", // TO DO: auto-add major?
-		"staff_project_fkey" => "No such project", // TO DO: role drop-down in the Member Modal
+		"staff_project_fkey" => "No such project",
 		"events_project_fkey" => "No such project",
 		"attendance_net_id_fkey" | "reservations_net_id_fkey" => {
 			"No member with that NetID"

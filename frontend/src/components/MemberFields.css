@@ -1,0 +1,8 @@
+/* MemberFields */
+
+/* The first and last name, side by side */
+.name-fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+}

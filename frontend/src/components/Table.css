@@ -28,13 +28,19 @@
 	text-overflow: ellipsis;
 }
 
-.data-table th {
+.data-table thead th {
 	background: var(--accent);
 	color: var(--accent-fg);
 	font-size: 0.85rem;
 }
 
-.data-table tbody tr:last-child td {
+/* A quieter header, for a table that isn't the only thing to look at */
+.data-table.quiet thead th {
+	background: var(--card);
+	color: var(--muted);
+}
+
+.data-table tbody tr:last-child > * {
 	border-bottom: none;
 }
 

@@ -118,6 +118,12 @@ main.wide {
 	color: var(--muted);
 }
 
+/* For IDs, so that their characters line up and are easy to tell apart */
+.mono {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 0.94em;
+}
+
 .cards {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

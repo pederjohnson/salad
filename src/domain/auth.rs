@@ -8,7 +8,7 @@ use diesel::pg::Pg;
 use diesel::prelude::*;
 use diesel::sql_types::{Bool, Nullable, Text};
 use diesel_async::{AsyncPgConnection, RunQueryDsl};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::schema::{members, sessions, staff};
@@ -97,7 +97,7 @@ pub async fn create_session(
 /// In JSON this is `"role": "member" | "lead" | "officer"`, plus
 /// `"project": ...` for a lead. Use `#[serde(flatten)]` to put those fields
 /// directly in the containing object.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "role", rename_all = "lowercase")]
 pub enum Role {
 	Member,

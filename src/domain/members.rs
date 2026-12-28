@@ -8,6 +8,7 @@ use crate::domain::payments::{
 	self, TermPayment,
 	sql::{has_paid_current_term, has_paid_term},
 };
+use crate::domain::{events::today, terms::term_on};
 use crate::schema::{members, staff, terms};
 
 /// A row of the `members` table. Select it with `Member::as_select()`, and
@@ -107,9 +108,9 @@ impl MemberChanges {
 	}
 }
 
-/// Updates `net_id`'s row with `changes` in a single `UPDATE`. Never creates
-/// a member: returns `false` if `net_id` isn't one. `changes` must not be
-/// empty, or Diesel refuses to build the query.
+/// Saves `changes` to `net_id`'s row, and gives them `role` unless it's `None`.
+/// It's one transaction, so either all of it is saved or none of it is. Never
+/// creates a member: returns `false` if `net_id` isn't one.
 ///
 /// A new NetID carries over to their staff row, payments, and sessions
 /// (`ON UPDATE CASCADE`).
@@ -117,12 +118,52 @@ pub async fn update_member(
 	conn: &mut AsyncPgConnection,
 	net_id: &str,
 	changes: MemberChanges,
+	role: Option<Role>,
 ) -> QueryResult<bool> {
-	let updated = diesel::update(members::table.find(net_id))
-		.set(&changes)
+	conn.transaction(async |conn| {
+		let exists: bool =
+			diesel::select(diesel::dsl::exists(members::table.find(net_id)))
+				.get_result(conn)
+				.await?;
+		if !exists {
+			return Ok(false);
+		}
+		// Before `changes`, which may give them a new NetID
+		if let Some(role) = role {
+			set_role(conn, net_id, role).await?;
+		}
+		// Diesel refuses to build an `UPDATE` that changes nothing
+		if !changes.is_empty() {
+			diesel::update(members::table.find(net_id))
+				.set(&changes)
+				.execute(conn)
+				.await?;
+		}
+		Ok(true)
+	})
+	.await
+}
+
+/// Replaces `net_id`'s row in `staff`. Officers have no project, and general
+/// members have no row (see migrations/0001_initial).
+async fn set_role(
+	conn: &mut AsyncPgConnection,
+	net_id: &str,
+	role: Role,
+) -> QueryResult<()> {
+	diesel::delete(staff::table.find(net_id))
 		.execute(conn)
 		.await?;
-	Ok(updated == 1)
+	let project = match role {
+		Role::Member => return Ok(()),
+		Role::Lead { project } => Some(project),
+		Role::Officer => None,
+	};
+	diesel::insert_into(staff::table)
+		.values((staff::net_id.eq(net_id), staff::project.eq(project)))
+		.execute(conn)
+		.await?;
+	Ok(())
 }
 
 /// One row of the members table that officers see. Loaded straight from
@@ -171,6 +212,8 @@ pub struct MemberDetail {
 	pub member: Member,
 	#[serde(flatten)]
 	pub role: Role,
+	/// The term it is now. `None` if none has started yet.
+	pub current_term: Option<String>,
 	/// Every term they paid dues for, newest first.
 	pub terms_paid: Vec<String>,
 	/// Newest first.
@@ -200,10 +243,13 @@ pub async fn member_detail(
 		.load(conn)
 		.await?;
 	let payments = payments::payments_for(conn, net_id).await?;
+	let today = today(conn).await?;
+	let current_term = term_on(conn, today).await?;
 
 	Ok(Some(MemberDetail {
 		member,
 		role,
+		current_term,
 		terms_paid,
 		payments,
 	}))

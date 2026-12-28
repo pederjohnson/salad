@@ -2,10 +2,8 @@ import Eraser from "@lucide/solid/icons/eraser";
 import Pen from "@lucide/solid/icons/pen";
 import PenOff from "@lucide/solid/icons/pen-off";
 import SavePen from "@lucide/solid/icons/save-pen";
-import X from "@lucide/solid/icons/x";
-import { Title } from "@solidjs/meta";
-import { useBeforeLeave, useNavigate } from "@solidjs/router";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import { api } from "../lib/api";
 import {
 	type EventDetails,
@@ -19,13 +17,13 @@ import {
 import { paths } from "../router";
 import ConfirmDialog from "./ConfirmDialog";
 import EventMembers from "./EventMembers";
+import Modal, { SAVED } from "./Modal";
 import QrCode from "./QrCode";
 import { StatusIcon } from "./StatusBadge";
 import "./EventModal.css";
 
 /**
- * One event, with everyone who attended or reserved. Shown for as long as the
- * event's ID is in the address, so closing it means going to /events.
+ * One event, with everyone who attended or reserved.
  *
  * Edits are kept here until "Update" is clicked: the event's fields in
  * `draft`, and the members to remove in `removed`. "Update" sends both in one
@@ -97,9 +95,7 @@ export default function EventModal(props: {
 		const { id } = await send("POST", "", toRequest(draft));
 		props.onChange();
 		// Replaces /events/new, so that the back button doesn't return to it
-		withoutAsking(() =>
-			navigate(paths.events(id), { scroll: false, replace: true }),
-		);
+		navigate(paths.events(id), { ...SAVED, replace: true });
 	};
 
 	const update = async (id: string, changes: object, removed: string[]) => {
@@ -110,7 +106,7 @@ export default function EventModal(props: {
 
 	const deleteEvent = async (id: string) => {
 		await send("DELETE", `/${id}`);
-		withoutAsking(() => navigate(paths.events(), { scroll: false }));
+		navigate(paths.events(), SAVED);
 		props.onChange();
 	};
 
@@ -129,124 +125,76 @@ export default function EventModal(props: {
 		else void update(props.event.id, changes(), []);
 	};
 
-	const [popup, setPopup] = createSignal<"save" | "delete" | "leave">();
-
-	// Every way out of the modal is a navigation: the X, Escape, and the
-	// browser's back button. So this one guard covers all of them.
-	let leave = () => {};
-	let guarded = true;
-	useBeforeLeave((e) => {
-		if (!guarded || !unsaved()) return;
-		e.preventDefault();
-		leave = () => e.retry(true);
-		setPopup("leave");
-	});
-
-	// For after a save, when nothing would be lost
-	const withoutAsking = (go: () => void) => {
-		guarded = false;
-		go();
-		guarded = true;
-	};
-
-	// showModal() is what makes a <dialog> cover the page and keep the keyboard
-	// inside it. close() gives focus back to the link that opened it.
-	let dialog!: HTMLDialogElement;
-	onSettled(() => {
-		dialog.showModal();
-		return () => dialog.close();
-	});
-
-	// Escape leaves the event's address. The browser would only hide the dialog,
-	// so closedby="none" turns that off. This listens on the whole document since
-	// the dialog can miss the key: once "Edit" is clicked it's replaced, and then
-	// nothing in the dialog has focus.
-	onSettled(() => {
-		const onKeyDown = (e: KeyboardEvent) => {
-			// An open pop-up closes itself
-			if (e.key !== "Escape" || popup()) return;
-			// Or the same key press would also close the "Discard changes?" pop-up
-			e.preventDefault();
-			navigate(paths.events(), { scroll: false });
-		};
-		document.addEventListener("keydown", onKeyDown);
-		return () => document.removeEventListener("keydown", onKeyDown);
-	});
+	const [popup, setPopup] = createSignal<"save" | "delete">();
 
 	return (
 		<>
-			<Title>{title()} | Comet Robotics</Title>
-			<dialog
-				ref={dialog}
-				class={["event-modal", { new: isNew() }]}
-				closedby="none"
-				aria-label={title()}
-				style={{ "--color": projectColor(draft().project, props.projects) }}
+			<Modal
+				title={title()}
+				narrow={isNew()}
+				unsaved={unsaved()}
+				onClose={() => navigate(paths.events(), { scroll: false })}
+				actions={
+					<>
+						<Show when={isNew()}>
+							<button
+								type="submit"
+								form="event-fields"
+								disabled={busy() || !unsaved()}
+							>
+								Create Event
+							</button>
+						</Show>
+						<Show when={!isNew() && !editing()}>
+							<button
+								type="button"
+								class="icon-button"
+								aria-label="Edit"
+								title="Edit"
+								onClick={() => setEditing(true)}
+							>
+								<Pen />
+							</button>
+						</Show>
+						<Show when={!isNew() && editing()}>
+							<button
+								type="button"
+								class="icon-button danger"
+								aria-label="Delete event"
+								title="Delete event"
+								onClick={() => setPopup("delete")}
+							>
+								<Eraser />
+							</button>
+							{/* Submits FieldsForm, so that the browser checks its inputs */}
+							<button
+								type="submit"
+								form="event-fields"
+								class="icon-button primary"
+								aria-label="Update"
+								title="Update"
+								disabled={busy() || !unsaved()}
+							>
+								<SavePen />
+							</button>
+							<button
+								type="button"
+								class="icon-button"
+								aria-label="Cancel"
+								title="Cancel"
+								onClick={discard}
+							>
+								<PenOff />
+							</button>
+						</Show>
+					</>
+				}
 			>
-				<div class="modal-actions">
-					<Show when={isNew()}>
-						<button
-							type="submit"
-							form="event-fields"
-							disabled={busy() || !unsaved()}
-						>
-							Create Event
-						</button>
-					</Show>
-					<Show when={!isNew() && !editing()}>
-						<button
-							type="button"
-							class="icon-button"
-							aria-label="Edit"
-							title="Edit"
-							onClick={() => setEditing(true)}
-						>
-							<Pen />
-						</button>
-					</Show>
-					<Show when={!isNew() && editing()}>
-						<button
-							type="button"
-							class="icon-button danger"
-							aria-label="Delete event"
-							title="Delete event"
-							onClick={() => setPopup("delete")}
-						>
-							<Eraser />
-						</button>
-						{/* Submits FieldsForm, so that the browser checks its inputs */}
-						<button
-							type="submit"
-							form="event-fields"
-							class="icon-button primary"
-							aria-label="Update"
-							title="Update"
-							disabled={busy() || !unsaved()}
-						>
-							<SavePen />
-						</button>
-						<button
-							type="button"
-							class="icon-button"
-							aria-label="Cancel"
-							title="Cancel"
-							onClick={discard}
-						>
-							<PenOff />
-						</button>
-					</Show>
-					<a
-						class="icon-button close"
-						href={paths.events()}
-						noscroll
-						aria-label="Close"
-						title="Close"
-					>
-						<X />
-					</a>
-				</div>
-
-				<section class="event-pane" aria-label="Event">
+				<section
+					class="side-pane event-pane"
+					aria-label="Event"
+					style={{ "--color": projectColor(draft().project, props.projects) }}
+				>
 					<Show
 						when={editing()}
 						fallback={<Overview event={props.event} past={past()} />}
@@ -281,7 +229,7 @@ export default function EventModal(props: {
 						onAdd={(netId) => addMember(props.event.id, upcoming(), netId)}
 					/>
 				</Show>
-			</dialog>
+			</Modal>
 
 			<Show when={popup() === "save"}>
 				<ConfirmDialog
@@ -297,16 +245,6 @@ export default function EventModal(props: {
 					<p>
 						Their attendance and reservations for this event will be deleted.
 					</p>
-				</ConfirmDialog>
-			</Show>
-			<Show when={popup() === "leave"}>
-				<ConfirmDialog
-					title="Discard changes?"
-					confirmLabel="Discard"
-					onConfirm={() => leave()}
-					onClose={() => setPopup(undefined)}
-				>
-					<p>Your changes to this event haven't been saved.</p>
 				</ConfirmDialog>
 			</Show>
 			<Show when={popup() === "delete"}>
@@ -402,6 +340,7 @@ function FieldsForm(props: {
 	return (
 		<form
 			id="event-fields"
+			class="modal-fields"
 			onSubmit={(e) => {
 				e.preventDefault();
 				props.onSubmit();

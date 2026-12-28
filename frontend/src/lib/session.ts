@@ -21,12 +21,13 @@ export type Session = {
 
 export const SessionContext = createContext<Session>();
 
+/** A role spelled out, like "Solis Rover Project Lead". */
 export function roleLabel(role: Role): string {
 	switch (role.role) {
 		case "member":
-			return "Member";
+			return "General Member";
 		case "lead":
-			return `Lead | ${role.project}`;
+			return `${role.project} Lead`;
 		case "officer":
 			return "Officer";
 	}

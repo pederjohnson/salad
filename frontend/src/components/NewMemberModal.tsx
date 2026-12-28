@@ -1,16 +1,93 @@
-// TO DO: the New Member Modal. Not built yet; this is the plan for it.
-//
-// Creates a member. Opened by "New" above the MembersTable, and shown in the same
-// frame as the MemberModal.
-//
-// - The fields are NetID, first name, last name, and major (optional). The
-//   major is chosen from a drop-down of `GET /api/majors`, not typed.
-// - "Create" sends `POST /api/members` (src/api/members.rs).
-// - An error (taken or malformed NetID, empty name) is shown next to its field.
-//   The modal stays open and keeps what was typed.
-// - When it succeeds, the modal becomes the new member's MemberModal without
-//   closing, and the member appears in the table behind it. The response already
-//   has everything about them, so no second request is needed.
-// - Closing it with unsaved fields asks for confirmation (ConfirmDialog.tsx).
+import { useNavigate } from "@solidjs/router";
+import { createSignal } from "solid-js";
+import { api } from "../lib/api";
+import {
+	type FieldError,
+	fieldError,
+	type Major,
+	type MemberDetails,
+} from "../lib/members";
+import { paths } from "../router";
+import MemberFieldInputs, { type MemberFields } from "./MemberFields";
+import Modal, { SAVED } from "./Modal";
 
-export {};
+const BLANK: MemberFields = {
+	first_name: "",
+	last_name: "",
+	net_id: "",
+	major: "",
+};
+
+/**
+ * Creates a member with `POST /api/members`. If that's refused, the reason is
+ * shown under its field, and what was typed is kept. If it succeeds, this goes
+ * to the new member's address, which puts their MemberModal in its place.
+ */
+export default function NewMemberModal(props: {
+	majors: Major[];
+	/** Loads the members table again. */
+	onChange: () => void;
+}) {
+	const navigate = useNavigate();
+	const [draft, setDraft] = createSignal(BLANK);
+	const [error, setError] = createSignal<FieldError>();
+	const [busy, setBusy] = createSignal(false);
+	const unsaved = () => Object.values(draft()).some((value) => value !== "");
+
+	const create = async (draft: MemberFields) => {
+		setBusy(true);
+		try {
+			const member = await api<MemberDetails>("/members", {
+				method: "POST",
+				body: JSON.stringify(draft),
+			});
+			// Replaces /members/new, so that the back button doesn't return to it
+			navigate(paths.members(member.net_id), { ...SAVED, replace: true });
+			props.onChange();
+		} catch (e) {
+			setError(fieldError(e));
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	return (
+		<Modal
+			title="New member"
+			narrow
+			unsaved={unsaved()}
+			onClose={() => navigate(paths.members(), { scroll: false })}
+			actions={
+				<button
+					type="submit"
+					form="member-fields"
+					disabled={busy() || !unsaved()}
+				>
+					Create Member
+				</button>
+			}
+		>
+			<section class="side-pane" aria-label="Details">
+				<form
+					id="member-fields"
+					class="modal-fields"
+					onSubmit={(e) => {
+						e.preventDefault();
+						void create(draft());
+					}}
+				>
+					<h1>New member</h1>
+					<MemberFieldInputs
+						draft={draft()}
+						majors={props.majors}
+						error={error()}
+						onChange={(change) => {
+							setDraft((d) => ({ ...d, ...change }));
+							setError(undefined);
+						}}
+					/>
+				</form>
+			</section>
+		</Modal>
+	);
+}

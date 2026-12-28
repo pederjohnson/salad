@@ -58,7 +58,7 @@ export default function EventMembers(props: {
 	const isRemoved = (netId: string) => props.removed.includes(netId);
 
 	return (
-		<section class="members-pane" aria-label="Members">
+		<section class="main-pane members-pane" aria-label="Members">
 			<h2>Members</h2>
 			<form
 				class={["add-member", { disabled: props.editing }]}

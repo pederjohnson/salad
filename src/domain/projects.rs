@@ -15,6 +15,19 @@ pub struct Project {
 	pub color: String,
 }
 
+/// `None` if there's no such project.
+pub async fn is_active(
+	conn: &mut AsyncPgConnection,
+	name: &str,
+) -> QueryResult<Option<bool>> {
+	projects::table
+		.find(name)
+		.select(projects::active)
+		.first(conn)
+		.await
+		.optional()
+}
+
 /// Every project, active or not, sorted by name.
 pub async fn list_projects(
 	conn: &mut AsyncPgConnection,

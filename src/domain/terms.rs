@@ -25,3 +25,18 @@ pub async fn create_term(
 		.execute(conn)
 		.await
 }
+
+/// The term a day is in: the latest one to start by then. `None` if it's before
+/// the first term.
+pub async fn term_on(
+	conn: &mut AsyncPgConnection,
+	date: NaiveDate,
+) -> QueryResult<Option<String>> {
+	terms::table
+		.filter(terms::effective_date.le(date))
+		.order(terms::effective_date.desc())
+		.select(terms::semester)
+		.first(conn)
+		.await
+		.optional()
+}

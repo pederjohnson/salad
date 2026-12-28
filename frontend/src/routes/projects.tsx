@@ -4,7 +4,8 @@ import { Title } from "@solidjs/meta";
 // it. Officers only. Link to it in the nav bar (App.tsx).
 //
 // Every project, with active ones first and inactive ones set apart, from
-// `GET /api/projects`. Each one shows:
+// `GET /api/projects`, which so far only has their names, colors, and whether
+// they're active. Each one shows:
 // - Its name, color, and leads. Leads are chosen in the MemberModal, not here.
 // - Its events and attendance history. Attendance is how many members came, not
 //   counting no-shows, like in the Events Dashboard.

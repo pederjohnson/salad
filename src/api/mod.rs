@@ -7,6 +7,7 @@ mod events;
 mod extract;
 mod majors;
 mod members;
+mod projects;
 
 use axum::{Router, routing::get};
 use diesel_async::{
@@ -29,6 +30,7 @@ pub fn router(state: AppState) -> Router {
 		.nest("/api/events", events::router())
 		.nest("/api/majors", majors::router())
 		.nest("/api/members", members::router())
+		.nest("/api/projects", projects::router())
 		.layer(TraceLayer::new_for_http())
 		.with_state(state)
 }
