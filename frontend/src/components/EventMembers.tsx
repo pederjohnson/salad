@@ -1,3 +1,4 @@
+import DollarSign from "@lucide/solid/icons/dollar-sign";
 import Trash from "@lucide/solid/icons/trash";
 import TrashOff from "@lucide/solid/icons/trash-off";
 import UserRoundPlus from "@lucide/solid/icons/user-round-plus";
@@ -95,12 +96,13 @@ export default function EventMembers(props: {
 				</span>
 			</form>
 			<div class="table-frame">
-				<table class="data-table">
+				<table class="data-table members-table" aria-label="Members">
 					{/* The last column is there even when it's empty, so that the others
 					    don't move when editing starts */}
 					<colgroup>
-						<col />
 						<col class="paid-column" />
+						<col />
+						<col class="net-id-column" />
 						<Show when={hasReservations()}>
 							<col class="status-column" />
 						</Show>
@@ -108,8 +110,11 @@ export default function EventMembers(props: {
 					</colgroup>
 					<thead>
 						<tr>
+							<th aria-label="Paid" title="Paid">
+								<DollarSign />
+							</th>
 							<th>Name</th>
-							<th>Paid</th>
+							<th class="net-id">NetID</th>
 							<Show when={hasReservations()}>
 								<th>Status</th>
 							</Show>
@@ -121,11 +126,12 @@ export default function EventMembers(props: {
 							{(member) => (
 								<tr class={{ removed: isRemoved(member.net_id) }}>
 									<td>
-										{member.first_name} {member.last_name}
-									</td>
-									<td>
 										<PaidIcon paid={member.paid} />
 									</td>
+									<th scope="row">
+										{member.first_name} {member.last_name}
+									</th>
+									<td class="net-id mono muted">{member.net_id}</td>
 									<Show when={hasReservations()}>
 										<td>
 											<StatusBadge status={memberStatus(member, props.past)} />

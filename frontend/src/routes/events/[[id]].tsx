@@ -11,7 +11,12 @@ import {
 import EventsOverview from "../../components/EventsOverview";
 import EventModal from "../../components/EventModal";
 import { api } from "../../lib/api";
-import { type EventDetails, type EventList, NEW_EVENT } from "../../lib/events";
+import {
+	type EventDetails,
+	type EventList,
+	NEW_EVENT,
+	type Project,
+} from "../../lib/events";
 import { SessionContext } from "../../lib/session";
 import { describeError } from "../../lib/toasts";
 import { paths } from "../../router";
@@ -57,7 +62,11 @@ function AllEvents() {
 			)}
 		>
 			<Loading fallback={<p class="muted">Loading events…</p>}>
-				<OpenEvent list={list()} onChange={() => refresh(list)} />
+				<OpenEvent
+					today={list().today}
+					projects={list().projects}
+					onChange={() => refresh(list)}
+				/>
 				<EventsOverview list={list()} />
 			</Loading>
 		</Errored>
@@ -66,7 +75,8 @@ function AllEvents() {
 
 /** The Event Modal for the event in the address, if there is one. */
 function OpenEvent(props: {
-	list: EventList;
+	today: string;
+	projects: Project[];
 	/** Loads the dashboard again. */
 	onChange: () => void;
 }) {
@@ -89,8 +99,8 @@ function OpenEvent(props: {
 					{(event) => (
 						<EventModal
 							event={event()}
-							today={props.list.today}
-							projects={props.list.projects}
+							today={props.today}
+							projects={props.projects}
 							onChange={() => {
 								props.onChange();
 								refresh(open);

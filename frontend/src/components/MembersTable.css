@@ -81,24 +81,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.members-table thead th svg {
-	display: inline-block;
-	width: 1rem;
-	height: 1rem;
-	vertical-align: middle;
-}
-
-/* The dollar sign, centered above the paid icons */
-.members-table th[title="Paid"] svg {
-	width: 1.5rem;
-	height: 1.125rem;
-}
-
-.members-table tbody :is(th, td) {
-	height: 3.25rem;
-	padding-block: 0;
-}
-
 .sort-button {
 	display: inline-flex;
 	align-items: center;
@@ -127,7 +109,6 @@
 
 .members-table a {
 	color: inherit;
-	font-weight: 600;
 	text-decoration: none;
 }
 

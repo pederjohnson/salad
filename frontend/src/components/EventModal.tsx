@@ -8,6 +8,7 @@ import { api } from "../lib/api";
 import {
 	type EventDetails,
 	type EventFields,
+	formatDatePart,
 	formatEventDate,
 	memberStatus,
 	NEW_EVENT,
@@ -296,7 +297,8 @@ function Overview(props: { event: EventDetails; past: boolean }) {
 				<h1>{props.event.name}</h1>
 				<div class="event-project">{props.event.project ?? "Club-wide"}</div>
 				<div class="muted">
-					{formatEventDate(props.event.date)}, {props.event.date.slice(0, 4)}
+					{formatEventDate(props.event.date)},{" "}
+					{formatDatePart(props.event.date, { year: "numeric" })}
 				</div>
 			</header>
 			<div>

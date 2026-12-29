@@ -99,29 +99,12 @@
 }
 
 .day-events {
-	position: relative;
-	/* Keeps the grey box's negative z-index from putting it behind the tracks */
-	isolation: isolate;
 	display: flex;
 	flex: 1;
 	flex-direction: column;
 	/* Centers a lone event beside its tile */
 	align-self: center;
 	min-width: 0;
-}
-
-/* Hovering an event also puts a grey box around every event of that day, behind
-   the event's own highlight */
-.day-events:hover::before {
-	content: "";
-	position: absolute;
-	z-index: -1;
-	inset: 0;
-	/* Past the tracks, then .event-row's gap */
-	left: calc(var(--tracks-width) + 0.75rem);
-	border: 1px solid var(--border);
-	border-radius: var(--event-radius);
-	background: color-mix(in srgb, var(--border) 40%, transparent);
 }
 
 .event-row {
@@ -159,18 +142,22 @@
 	min-width: 0;
 	min-height: 3.25rem;
 	padding: 0.2rem 1rem;
-	/* Invisible until hovered, so nothing moves when it appears */
-	border: 1px solid transparent;
+	/* A day's events look like one grey box. The borders between them are there,
+	   but only hovering shows them (see EventsOverview.css). */
+	border: 1px solid var(--border);
+	border-block-color: transparent;
+	background: color-mix(in srgb, var(--border) 40%, transparent);
 	line-height: 1.3;
 }
 
-/* Only the outer corners of a day's events are round, like the box behind them */
 .event-row:first-child .event-details {
+	border-top-color: var(--border);
 	border-top-left-radius: var(--event-radius);
 	border-top-right-radius: var(--event-radius);
 }
 
 .event-row:last-child .event-details {
+	border-bottom-color: var(--border);
 	border-bottom-left-radius: var(--event-radius);
 	border-bottom-right-radius: var(--event-radius);
 }

@@ -321,7 +321,7 @@ function Dues(props: { member: MemberDetails }) {
 				fallback={<p class="muted">No payments yet.</p>}
 			>
 				<div class="table-frame">
-					<table class="data-table quiet payments">
+					<table class="data-table payments">
 						<colgroup>
 							<col style={{ width: "50%" }} />
 							<col />

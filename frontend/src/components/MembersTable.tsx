@@ -124,7 +124,7 @@ export default function MembersTable(props: { members: MemberSummary[] }) {
 				</For>
 			</div>
 			<div class="table-frame">
-				<table class="data-table quiet members-table" aria-label="Members">
+				<table class="data-table members-table" aria-label="Members">
 					{/* Fixed widths, so filtering rows never resizes the columns */}
 					<colgroup>
 						<col style={{ width: "3.5rem" }} />

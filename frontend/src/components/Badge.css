@@ -9,6 +9,9 @@
 	font-size: 0.8rem;
 	font-weight: 600;
 	white-space: nowrap;
+	/* Safari only knows the prefixed name */
+	-webkit-user-select: none;
+	user-select: none;
 	background: #e9ecef;
 	color: #495057;
 }

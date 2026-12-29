@@ -142,34 +142,36 @@
 }
 
 .paid-column {
-	width: 6rem;
+	width: 3.5rem;
+}
+
+.net-id-column {
+	width: 8rem;
 }
 
 .status-column {
-	width: 13.5rem;
+	width: 8.5rem;
 }
 
 .remove-column {
 	width: 3.25rem;
 }
 
-.members-pane td {
-	height: 2.75rem;
-	padding-block: 0;
-}
-
-/* Stays at the top while the members scroll under it */
-.members-pane th {
+/* Stays at the top while the members scroll under it. Its border would scroll
+   away with them, so this draws the line as a shadow. */
+.members-pane thead th {
 	position: sticky;
 	top: 0;
 	z-index: 1;
+	border-bottom: none;
+	box-shadow: inset 0 -1px var(--border);
 }
 
 .members-pane tr.removed {
 	background: color-mix(in srgb, var(--border) 50%, transparent);
 }
 
-.members-pane tr.removed td:not(:last-child) {
+.members-pane tr.removed > :not(:last-child) {
 	opacity: 0.5;
 }
 
@@ -183,7 +185,7 @@
 	place-items: center;
 	width: 100%;
 	/* A row's height, without its border */
-	height: calc(2.75rem - 1px);
+	height: calc(3.25rem - 1px);
 	padding: 0;
 	background: none;
 	color: var(--accent);
@@ -200,7 +202,7 @@
 }
 
 @media (max-width: 48rem) {
-	.members-pane th {
+	.members-pane thead th {
 		position: static;
 	}
 
@@ -210,11 +212,17 @@
 	}
 
 	.paid-column {
-		width: 3.25rem;
+		width: 2.75rem;
+	}
+
+	/* No room for it beside the names */
+	.net-id-column,
+	.net-id {
+		display: none;
 	}
 
 	.status-column {
-		width: 7.75rem;
+		width: 7rem;
 	}
 
 	.remove-column {
