@@ -15,6 +15,13 @@
 	background: #fbe9eb;
 }
 
+/* The first and last name, side by side */
+.name-fields {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.75rem;
+}
+
 /* Covers the pane, to cut off the icon at its edges */
 .member-watermark {
 	position: absolute;

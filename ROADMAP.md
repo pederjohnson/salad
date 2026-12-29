@@ -59,7 +59,7 @@ Nothing here is started or planned in detail. The [README](README.md#leads) list
 | --- | --- | --- | --- |
 | Members List | Find any member, and see who has paid | Done | [members/[[net_id]].tsx](<frontend/src/routes/members/[[net_id]].tsx>) |
 | Member Modal | See and edit one member, including their role | Done | [MemberModal.tsx](frontend/src/components/MemberModal.tsx) |
-| New Member Modal | Add a member by hand | Done | [NewMemberModal.tsx](frontend/src/components/NewMemberModal.tsx) |
+| New Member Modal | Add a member by hand | Done | [MemberModal.tsx](frontend/src/components/MemberModal.tsx) |
 | Projects | See each project's events and attendance, and set its color and whether it's active | Not started | [projects.tsx](frontend/src/routes/projects.tsx) |
 | Terms | Set each semester's dates and dues | Not started | [terms.tsx](frontend/src/routes/terms.tsx) |
 | Events Dashboard | See today's, future, and past events | Done | [events/[[id]].tsx](<frontend/src/routes/events/[[id]].tsx>) |

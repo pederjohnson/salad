@@ -13,7 +13,7 @@ import "./Modal.css";
 export const SAVED = { scroll: false, state: { saved: true } };
 
 /**
- * The frame of the Event Modal and the member modals. It has a `side-pane` and
+ * The frame of the EventModal and the MemberModal. It has a `side-pane` and
  * a `main-pane` next to each other, under a few buttons in the corner.
  *
  * It's shown for as long as something's ID is in the address, so closing it

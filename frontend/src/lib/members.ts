@@ -36,6 +36,21 @@ export type MemberDetails = {
 	payments: Payment[];
 } & Role;
 
+/** What the New Member Modal starts from. It's at /members/new. */
+export const NEW_MEMBER: MemberDetails = {
+	net_id: "",
+	first_name: "",
+	last_name: "",
+	date_joined: "",
+	discord_id: null,
+	card_id: null,
+	major: null,
+	current_term: null,
+	terms_paid: [],
+	payments: [],
+	role: "member",
+};
+
 export type Payment = {
 	id: string;
 	time_purchased: string;

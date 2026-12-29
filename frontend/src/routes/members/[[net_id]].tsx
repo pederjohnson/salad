@@ -4,18 +4,20 @@ import {
 	createMemo,
 	Errored,
 	Loading,
-	Match,
 	refresh,
 	Show,
-	Switch,
 	useContext,
 } from "solid-js";
 import MemberModal from "../../components/MemberModal";
 import MembersTable from "../../components/MembersTable";
-import NewMemberModal from "../../components/NewMemberModal";
 import { api } from "../../lib/api";
 import type { Project } from "../../lib/events";
-import type { Major, MemberDetails, MemberSummary } from "../../lib/members";
+import {
+	type Major,
+	type MemberDetails,
+	type MemberSummary,
+	NEW_MEMBER,
+} from "../../lib/members";
 import { SessionContext } from "../../lib/session";
 import { describeError } from "../../lib/toasts";
 import { paths } from "../../router";
@@ -77,13 +79,12 @@ function OpenMember(props: {
 	onChange: () => void;
 }) {
 	const params = useParams(paths.members);
-	const isNew = () => params.net_id === "new";
-	const open = createMemo(() =>
-		params.net_id && !isNew()
-			? api<MemberDetails>(`/members/${params.net_id}`)
-			: undefined,
-	);
-	// For the modals' drop-downs
+	const open = createMemo(() => {
+		if (!params.net_id) return undefined;
+		if (params.net_id === "new") return NEW_MEMBER;
+		return api<MemberDetails>(`/members/${params.net_id}`);
+	});
+	// For the modal's drop-downs
 	const majors = createMemo(() => api<Major[]>("/majors"));
 	const projects = createMemo(() => api<Project[]>("/projects"));
 
@@ -95,24 +96,19 @@ function OpenMember(props: {
 			)}
 		>
 			<Loading>
-				<Switch>
-					<Match when={isNew()}>
-						<NewMemberModal majors={majors()} onChange={props.onChange} />
-					</Match>
-					<Match when={open()}>
-						{(member) => (
-							<MemberModal
-								member={member()}
-								majors={majors()}
-								projects={projects()}
-								onChange={() => {
-									props.onChange();
-									refresh(open);
-								}}
-							/>
-						)}
-					</Match>
-				</Switch>
+				<Show when={open()}>
+					{(member) => (
+						<MemberModal
+							member={member()}
+							majors={majors()}
+							projects={projects()}
+							onChange={() => {
+								props.onChange();
+								refresh(open);
+							}}
+						/>
+					)}
+				</Show>
 			</Loading>
 		</Errored>
 	);

@@ -3,26 +3,40 @@ import PenOff from "@lucide/solid/icons/pen-off";
 import SavePen from "@lucide/solid/icons/save-pen";
 import Shield from "@lucide/solid/icons/shield";
 import Star from "@lucide/solid/icons/star";
+import UserRoundPlus from "@lucide/solid/icons/user-round-plus";
 import { useNavigate } from "@solidjs/router";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import {
+	createMemo,
+	createSignal,
+	For,
+	type ParentProps,
+	Show,
+} from "solid-js";
 import { api } from "../lib/api";
 import type { Project } from "../lib/events";
 import {
+	cleanNetId,
 	type FieldError,
 	fieldError,
 	formatTime,
 	type Major,
 	type MemberDetails,
+	NEW_MEMBER,
 } from "../lib/members";
 import { type Role, roleLabel } from "../lib/session";
 import { paths } from "../router";
-import MemberFieldInputs, { Field, type MemberFields } from "./MemberFields";
 import Modal, { SAVED } from "./Modal";
 import PaidIcon from "./PaidIcon";
 import "./MemberModal.css";
 import "./Table.css";
 
-type Draft = MemberFields & {
+/** What the form holds. An empty string means none. */
+type Draft = {
+	first_name: string;
+	last_name: string;
+	net_id: string;
+	/** A `Major`'s name. */
+	major: string;
 	card_id: string;
 	/** A `roleLabel`, since the drop-down needs text. */
 	role: string;
@@ -41,6 +55,11 @@ type Draft = MemberFields & {
  *
  * The Discord ID can't be edited. A Discord bot will set it, which doesn't exist
  * yet.
+ *
+ * Given `NEW_MEMBER`, this is the New Member Modal: always editing, with blank
+ * fields and no dues. "Create Member" takes the place of "Update", and sends
+ * `POST /api/members`. It then goes to the new member's address, and this same
+ * modal shows that member.
  */
 export default function MemberModal(props: {
 	member: MemberDetails;
@@ -50,7 +69,14 @@ export default function MemberModal(props: {
 	onChange: () => void;
 }) {
 	const navigate = useNavigate();
-	const [editing, setEditing] = createSignal(false);
+	const isNew = () => props.member.net_id === NEW_MEMBER.net_id;
+	const title = () =>
+		isNew()
+			? "New member"
+			: `${props.member.first_name} ${props.member.last_name}`;
+
+	// Starts over when the new member has been created
+	const [editing, setEditing] = createSignal<boolean>(() => isNew());
 	const [error, setError] = createSignal<FieldError>();
 	const [busy, setBusy] = createSignal(false);
 
@@ -89,7 +115,7 @@ export default function MemberModal(props: {
 		setEditing(false);
 	};
 
-	const update = async () => {
+	const save = async () => {
 		const { net_id } = props.member;
 		const body = Object.fromEntries(
 			changes().map(([field, value]) =>
@@ -99,11 +125,12 @@ export default function MemberModal(props: {
 		const newNetId = draft().net_id.toLowerCase();
 		setBusy(true);
 		try {
-			await api(`/members/${net_id}`, {
-				method: "PATCH",
+			await api(isNew() ? "/members" : `/members/${net_id}`, {
+				method: isNew() ? "POST" : "PATCH",
 				body: JSON.stringify(body),
 			});
-			// The address has the NetID in it
+			// The address has the NetID in it. Replaces the old one, so that the
+			// back button doesn't return to it.
 			if (newNetId !== net_id) {
 				navigate(paths.members(newNetId), { ...SAVED, replace: true });
 			}
@@ -118,13 +145,23 @@ export default function MemberModal(props: {
 
 	return (
 		<Modal
-			title={`${props.member.first_name} ${props.member.last_name}`}
+			title={title()}
+			narrow={isNew()}
 			unsaved={unsaved()}
 			onClose={() => navigate(paths.members(), { scroll: false })}
 			actions={
-				<Show
-					when={editing()}
-					fallback={
+				<>
+					<Show when={isNew()}>
+						<button
+							type="submit"
+							form="member-fields"
+							disabled={busy() || !unsaved()}
+						>
+							<UserRoundPlus />
+							Create Member
+						</button>
+					</Show>
+					<Show when={!isNew() && !editing()}>
 						<button
 							type="button"
 							class="icon-button"
@@ -134,28 +171,30 @@ export default function MemberModal(props: {
 						>
 							<Pen />
 						</button>
-					}
-				>
-					<button
-						type="submit"
-						form="member-fields"
-						class="icon-button primary"
-						aria-label="Update"
-						title="Update"
-						disabled={busy() || !unsaved()}
-					>
-						<SavePen />
-					</button>
-					<button
-						type="button"
-						class="icon-button"
-						aria-label="Cancel"
-						title="Cancel"
-						onClick={stopEditing}
-					>
-						<PenOff />
-					</button>
-				</Show>
+					</Show>
+					<Show when={!isNew() && editing()}>
+						{/* Submits FieldsForm, so that the browser checks its inputs */}
+						<button
+							type="submit"
+							form="member-fields"
+							class="icon-button primary"
+							aria-label="Update"
+							title="Update"
+							disabled={busy() || !unsaved()}
+						>
+							<SavePen />
+						</button>
+						<button
+							type="button"
+							class="icon-button"
+							aria-label="Cancel"
+							title="Cancel"
+							onClick={stopEditing}
+						>
+							<PenOff />
+						</button>
+					</Show>
+				</>
 			}
 		>
 			<section
@@ -166,51 +205,20 @@ export default function MemberModal(props: {
 					when={editing()}
 					fallback={<Overview member={props.member} majors={props.majors} />}
 				>
-					<form
-						id="member-fields"
-						class="modal-fields"
-						onSubmit={(e) => {
-							e.preventDefault();
-							void update();
-						}}
-					>
-						<h1>Edit member</h1>
-						<MemberFieldInputs
-							draft={draft()}
-							majors={props.majors}
-							error={error()}
-							onChange={edit}
-						/>
-						<Field
-							label="Comet Card ID"
-							error={
-								error()?.field === "card_id" ? error()?.message : undefined
-							}
-						>
-							<input
-								class="mono"
-								inputmode="numeric"
-								autocomplete="off"
-								value={draft().card_id}
-								onInput={(e) => edit({ card_id: e.currentTarget.value })}
-							/>
-						</Field>
-						<Field
-							label="Role"
-							error={error()?.field === "role" ? error()?.message : undefined}
-						>
-							<select onChange={(e) => edit({ role: e.currentTarget.value })}>
-								<For each={roles().map(roleLabel)}>
-									{(label) => (
-										<option selected={label === draft().role}>{label}</option>
-									)}
-								</For>
-							</select>
-						</Field>
-					</form>
+					<FieldsForm
+						isNew={isNew()}
+						draft={draft()}
+						majors={props.majors}
+						roles={roles()}
+						error={error()}
+						onChange={edit}
+						onSubmit={() => void save()}
+					/>
 				</Show>
 			</section>
-			<Dues member={props.member} />
+			<Show when={!isNew()}>
+				<Dues member={props.member} />
+			</Show>
 		</Modal>
 	);
 }
@@ -224,6 +232,129 @@ function toDraft(member: MemberDetails): Draft {
 		card_id: member.card_id ?? "",
 		role: roleLabel(member),
 	};
+}
+
+/**
+ * The left side while editing. A new member has no Comet Card ID yet, and is
+ * always a general member.
+ */
+function FieldsForm(props: {
+	isNew: boolean;
+	draft: Draft;
+	majors: Major[];
+	roles: Role[];
+	error?: FieldError;
+	onChange: (change: Partial<Draft>) => void;
+	onSubmit: () => void;
+}) {
+	const error = (field: keyof Draft) =>
+		props.error?.field === field ? props.error.message : undefined;
+
+	return (
+		<form
+			id="member-fields"
+			class="modal-fields"
+			onSubmit={(e) => {
+				e.preventDefault();
+				props.onSubmit();
+			}}
+		>
+			<h1>{props.isNew ? "New member" : "Edit member"}</h1>
+			<div class="name-fields">
+				<Field label="First name" error={error("first_name")}>
+					<input
+						required
+						autocomplete="off"
+						value={props.draft.first_name}
+						onInput={(e) =>
+							props.onChange({ first_name: e.currentTarget.value })
+						}
+					/>
+				</Field>
+				<Field label="Last name" error={error("last_name")}>
+					<input
+						required
+						autocomplete="off"
+						value={props.draft.last_name}
+						onInput={(e) =>
+							props.onChange({ last_name: e.currentTarget.value })
+						}
+					/>
+				</Field>
+			</div>
+			<Field label="NetID" error={error("net_id")}>
+				<input
+					required
+					class="mono"
+					autocomplete="off"
+					placeholder="abc123456"
+					value={props.draft.net_id}
+					onInput={(e) => {
+						// Write the cleaned text back, since an unchanged signal won't
+						// revert the input.
+						e.currentTarget.value = cleanNetId(e.currentTarget.value);
+						props.onChange({ net_id: e.currentTarget.value });
+					}}
+				/>
+			</Field>
+			<Field label="Major" error={error("major")}>
+				<select
+					onChange={(e) => props.onChange({ major: e.currentTarget.value })}
+				>
+					<option value="" selected={props.draft.major === ""}>
+						None
+					</option>
+					<For each={props.majors}>
+						{(major) => (
+							<option
+								value={major.name}
+								selected={major.name === props.draft.major}
+							>
+								{major.description}
+							</option>
+						)}
+					</For>
+				</select>
+			</Field>
+			<Show when={!props.isNew}>
+				<Field label="Comet Card ID" error={error("card_id")}>
+					<input
+						class="mono"
+						inputmode="numeric"
+						autocomplete="off"
+						value={props.draft.card_id}
+						onInput={(e) => props.onChange({ card_id: e.currentTarget.value })}
+					/>
+				</Field>
+				<Field label="Role" error={error("role")}>
+					<select
+						onChange={(e) => props.onChange({ role: e.currentTarget.value })}
+					>
+						<For each={props.roles.map(roleLabel)}>
+							{(label) => (
+								<option selected={label === props.draft.role}>{label}</option>
+							)}
+						</For>
+					</select>
+				</Field>
+			</Show>
+		</form>
+	);
+}
+
+/** A labeled input or drop-down, with its error under it. */
+export function Field(props: ParentProps<{ label: string; error?: string }>) {
+	return (
+		<label>
+			{props.label}
+			{props.children}
+			<Show when={props.error}>
+				<span class="error" role="alert">
+					{props.error}
+				</span>
+			</Show>
+		</label>
+	);
 }
 
 /** The left side while not editing. */

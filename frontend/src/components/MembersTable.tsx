@@ -34,8 +34,7 @@ function nextSort(sort: Sort, column: SortColumn): Sort {
  * Every member in a table, with search, filters, and sorting by name or NetID.
  * All of it runs in the browser, on the list it's given.
  *
- * Clicking a row opens that member's MemberModal, and "New" opens a
- * NewMemberModal.
+ * Clicking a row opens that member's MemberModal, and "New" opens a blank one.
  *
  * TO DO:
  * - Filter by whether they've been active in any events this semester. The
