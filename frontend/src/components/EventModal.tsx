@@ -1,3 +1,4 @@
+import CalendarPlus from "@lucide/solid/icons/calendar-plus";
 import Eraser from "@lucide/solid/icons/eraser";
 import Pen from "@lucide/solid/icons/pen";
 import PenOff from "@lucide/solid/icons/pen-off";
@@ -143,6 +144,7 @@ export default function EventModal(props: {
 								form="event-fields"
 								disabled={busy() || !unsaved()}
 							>
+								<CalendarPlus />
 								Create Event
 							</button>
 						</Show>

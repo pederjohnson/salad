@@ -1,3 +1,4 @@
+import UserRoundPlus from "@lucide/solid/icons/user-round-plus";
 import { useNavigate } from "@solidjs/router";
 import { createSignal } from "solid-js";
 import { api } from "../lib/api";
@@ -63,6 +64,7 @@ export default function NewMemberModal(props: {
 					form="member-fields"
 					disabled={busy() || !unsaved()}
 				>
+					<UserRoundPlus />
 					Create Member
 				</button>
 			}
