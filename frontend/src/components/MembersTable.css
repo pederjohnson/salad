@@ -82,14 +82,34 @@
 	height: 1.25rem;
 }
 
-/* How many members are shown */
+/* The count, with the buttons to its right, or below it on narrow screens */
 .members-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.members-summary p {
+	flex: 1 0 auto;
 	margin: 0;
 }
 
 .members-summary strong {
 	margin-right: 0.4rem;
 	font-size: 1.25rem;
+}
+
+.members-summary button {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	height: 2.75rem;
+}
+
+.members-summary svg {
+	width: 1.25rem;
+	height: 1.25rem;
 }
 
 /* Wide enough that NetIDs are never cut off */

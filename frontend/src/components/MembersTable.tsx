@@ -1,13 +1,18 @@
 import ArrowDown from "@lucide/solid/icons/arrow-down";
 import ArrowUp from "@lucide/solid/icons/arrow-up";
 import ArrowUpDown from "@lucide/solid/icons/arrow-up-down";
+import Check from "@lucide/solid/icons/check";
 import DollarSign from "@lucide/solid/icons/dollar-sign";
+import FileSpreadsheet from "@lucide/solid/icons/file-spreadsheet";
 import Funnel from "@lucide/solid/icons/funnel";
+import Mail from "@lucide/solid/icons/mail";
 import Plus from "@lucide/solid/icons/plus";
 import Search from "@lucide/solid/icons/search";
 import { createMemo, createSignal, For, Show } from "solid-js";
+import { downloadCsv } from "../lib/csv";
 import { formatDatePart, type Project } from "../lib/events";
 import type { MemberSummary } from "../lib/members";
+import { roleLabel } from "../lib/session";
 import { paths } from "../router";
 import MemberFilters, { type Filters, type MemberRow } from "./MemberFilters";
 import PaidIcon from "./PaidIcon";
@@ -36,6 +41,7 @@ function nextSort(sort: Sort, column: SortColumn): Sort {
 }
 
 const fullName = (m: MemberSummary) => `${m.first_name} ${m.last_name}`;
+const email = (m: MemberSummary) => `${m.net_id}@utdallas.edu`;
 
 /** 1234 → "1,234" */
 const formatCount = (count: number) => count.toLocaleString("en-US");
@@ -79,6 +85,8 @@ function toRow(
  * It starts with everyone who came to an event this term. The funnel button hides
  * the filters without turning them off, so it's red while any are on and hidden.
  *
+ * "Copy emails" and "Spreadsheet" are for exactly the members shown.
+ *
  * Clicking a row opens that member's MemberModal, and "New" opens a blank one.
  *
  * TO DO: tolerate typos in the search.
@@ -102,6 +110,7 @@ export default function MembersTable(props: {
 	// loading the members again, such as after an edit, doesn't count as a change.
 	const [filters, setFilters] = createSignal<Filters>(() => unfiltered());
 	const [sort, setSort] = createSignal<Sort>(null);
+	const [copied, setCopied] = createSignal(false);
 
 	const filtered = () => {
 		const { project, term, flags } = filters();
@@ -139,6 +148,36 @@ export default function MembersTable(props: {
 		const all = props.members.filter((m) => matchesSearch(m, search()));
 		return all.length - rows().length;
 	});
+
+	const copyEmails = async () => {
+		await navigator.clipboard.writeText(rows().map(email).join(", "));
+		setCopied(true);
+		setTimeout(() => setCopied(false), 2000);
+	};
+
+	const downloadRows = () =>
+		downloadCsv("members.csv", [
+			[
+				"First name",
+				"Last name",
+				"NetID",
+				"Email",
+				"Role",
+				`Paid for ${filters().term ?? currentTerm()}`,
+				"Activity",
+				"Last seen",
+			],
+			...rows().map((m) => [
+				m.first_name,
+				m.last_name,
+				m.net_id,
+				email(m),
+				roleLabel(m),
+				m.paid ? "Yes" : "No",
+				String(m.events),
+				m.last,
+			]),
+		]);
 
 	const sortButton = (column: SortColumn, label: string) => (
 		<button
@@ -199,16 +238,38 @@ export default function MembersTable(props: {
 					onReset={filtered() ? () => setFilters(unfiltered()) : undefined}
 				/>
 			</Show>
-			<p class="members-summary" aria-live="polite">
-				<strong>
-					{formatCount(rows().length)}{" "}
-					{rows().length === 1 ? "member" : "members"}
-				</strong>{" "}
-				<span class="muted">
-					{formatCount(paidCount())} paid,{" "}
-					{formatCount(rows().length - paidCount())} not paid
-				</span>
-			</p>
+			<div class="members-summary">
+				<p aria-live="polite">
+					<strong>
+						{formatCount(rows().length)}{" "}
+						{rows().length === 1 ? "member" : "members"}
+					</strong>{" "}
+					<span class="muted">
+						{formatCount(paidCount())} paid,{" "}
+						{formatCount(rows().length - paidCount())} not paid
+					</span>
+				</p>
+				<button
+					type="button"
+					class="plain"
+					disabled={rows().length === 0}
+					onClick={() => void copyEmails()}
+				>
+					<Show when={copied()} fallback={<Mail />}>
+						<Check />
+					</Show>
+					{copied() ? "Copied" : "Copy emails"}
+				</button>
+				<button
+					type="button"
+					class="plain"
+					disabled={rows().length === 0}
+					onClick={downloadRows}
+				>
+					<FileSpreadsheet />
+					Spreadsheet
+				</button>
+			</div>
 			<div class="table-frame">
 				<table class="data-table members-table" aria-label="Members">
 					{/* Fixed widths, so filtering rows never resizes the columns */}
