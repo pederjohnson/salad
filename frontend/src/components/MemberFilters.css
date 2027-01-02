@@ -1,0 +1,67 @@
+/* MemberFilters: the rows of pills above the members table */
+
+.member-filters {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+
+	--gap: 0.5rem;
+}
+
+.pill {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 0.5rem;
+	height: 2.75rem;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--card);
+	color: var(--fg);
+	white-space: nowrap;
+}
+
+.pill svg {
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+.pill[aria-pressed="true"] {
+	background: var(--fg);
+	color: var(--card);
+}
+
+/* Several flags can be on at once, so they look different from the rows where
+   only one can */
+.flags .pill[aria-pressed="true"] {
+	border-color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 12%, white);
+	color: var(--accent);
+}
+
+.pill.reset {
+	color: var(--accent);
+}
+
+.pill.reset:disabled {
+	color: var(--muted);
+}
+
+/* The row would cut off an outline outside the pill */
+.pill:focus-visible {
+	outline-offset: -3px;
+}
+
+/* How many members the flag fits */
+.pill .count {
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+/* The white ring separates the color from a pill that's on */
+.project-dot {
+	width: 0.875rem;
+	height: 0.875rem;
+	border: 2px solid var(--card);
+	border-radius: 50%;
+}

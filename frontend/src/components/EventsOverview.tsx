@@ -11,6 +11,7 @@ import {
 import { paths } from "../router";
 import EventTimeline from "./EventTimeline";
 import "./EventsOverview.css";
+import "./FadeScroll.css";
 
 /**
  * Today's events as a row of cards, above every other event. The API's order is
@@ -35,7 +36,7 @@ export default function EventsOverview(props: { list: EventList }) {
 			<h2 class="events-heading">
 				Today <span>{formatEventDate(props.list.today)}</span>
 			</h2>
-			<div class="event-cards">
+			<div class="event-cards fade-scroll">
 				<NewEventCard />
 				<For each={todays()}>
 					{(event) => (

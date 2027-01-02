@@ -20,9 +20,6 @@ pub(crate) mod sql {
 	extern "SQL" {
 		/// False if the term doesn't exist.
 		fn has_paid_term(member_net_id: Varchar, semester_name: Text) -> Bool;
-
-		/// False if no term has started yet.
-		fn has_paid_current_term(member_net_id: Varchar) -> Bool;
 	}
 }
 

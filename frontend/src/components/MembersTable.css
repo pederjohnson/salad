@@ -53,32 +53,77 @@
 	height: 1.25rem;
 }
 
-.filters {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-}
-
-.filters button {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	height: 2.75rem;
+/* Black while the filters are shown, and red if any are on while hidden */
+.toggle-filters {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.75rem;
+	padding: 0;
 	border: 1px solid var(--border);
-	border-radius: 999px;
 	background: var(--card);
 	color: var(--fg);
 }
 
-.filters button[aria-pressed="true"] {
+.toggle-filters.filtered {
+	border-color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 12%, white);
+	color: var(--accent);
+}
+
+.toggle-filters[aria-expanded="true"] {
+	border-color: var(--fg);
 	background: var(--fg);
 	color: var(--card);
 }
 
-/* How many members it shows */
-.filters span {
-	font-weight: 400;
+.toggle-filters svg {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+/* How many members are shown */
+.members-summary {
+	margin: 0;
+}
+
+.members-summary strong {
+	margin-right: 0.4rem;
+	font-size: 1.25rem;
+}
+
+/* Wide enough that NetIDs are never cut off */
+.members .data-table {
+	min-width: 52rem;
+}
+
+/* A number and a bar, which is full for whoever came the most */
+.activity {
+	display: grid;
+	grid-template-columns: 1.5rem 1fr;
+	align-items: center;
+	gap: 0.6rem;
+	font-weight: 600;
 	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.activity .bar {
+	height: 0.5rem;
+	border-radius: 999px;
+	background: linear-gradient(
+		to right,
+		var(--muted) var(--full),
+		var(--border) var(--full)
+	);
+}
+
+/* A button that looks like a link */
+.show-hidden {
+	align-self: center;
+	background: none;
+	color: var(--accent);
+	text-decoration: underline;
 }
 
 .sort-button {

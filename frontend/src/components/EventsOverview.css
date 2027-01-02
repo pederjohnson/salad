@@ -28,63 +28,11 @@
 	background: var(--accent);
 }
 
-/* The cards scroll sideways if they don't fit */
+/* The cards scroll sideways if they don't fit (see FadeScroll.css) */
 .event-cards {
-	display: flex;
-	gap: 1rem;
-	overflow-x: auto;
 	padding-bottom: 0.75rem;
-	/* When the browser scrolls to a card, such as by tabbing to one that's out of
-	   view, stop with the card clear of the fade */
-	scroll-padding-inline: var(--fade-width);
 
-	--fade-width: 3rem;
-}
-
-/* The fade at each edge. Sticky keeps it at the edge while the cards scroll
-   under it, and the negative margin cancels its width and gap, so that it
-   doesn't push the cards aside. */
-.event-cards::before,
-.event-cards::after {
-	content: "";
-	position: sticky;
-	z-index: 1;
-	flex: none;
-	width: var(--fade-width);
-	pointer-events: none;
-
-	/* Hidden, except while the animation below shows it. The animation follows
-	   the scroll position instead of time, and does nothing if every card fits.
-	   A browser without `animation-timeline` never shows the fade. */
-	opacity: 0;
-	animation: show-fade linear both;
-	animation-timeline: scroll(x);
-}
-
-/* Shown over the first 3rem of scrolling */
-.event-cards::before {
-	left: 0;
-	margin-right: calc(-1rem - var(--fade-width));
-	background: linear-gradient(to right, var(--bg), transparent);
-	animation-range: 0 3rem;
-}
-
-/* Hidden over the last 3rem of scrolling */
-.event-cards::after {
-	right: 0;
-	margin-left: calc(-1rem - var(--fade-width));
-	background: linear-gradient(to left, var(--bg), transparent);
-	animation-direction: reverse;
-	animation-range: calc(100% - 3rem) 100%;
-}
-
-@keyframes show-fade {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
+	--gap: 1rem;
 }
 
 /* Undo the look of a link */

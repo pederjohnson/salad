@@ -1,15 +1,15 @@
-use chrono::{DateTime, Utc};
+use std::collections::HashMap;
+
+use chrono::{DateTime, NaiveDate, Utc};
 use diesel::prelude::*;
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
 use serde::Serialize;
 
 use crate::domain::auth::Role;
-use crate::domain::payments::{
-	self, TermPayment,
-	sql::{has_paid_current_term, has_paid_term},
-};
-use crate::domain::{events::today, terms::term_on};
-use crate::schema::{members, staff, terms};
+use crate::domain::events::{sql::club_date, today};
+use crate::domain::payments::{self, TermPayment, sql::has_paid_term};
+use crate::domain::terms::{Term, semester_on, term_on};
+use crate::schema::{attendance, events, members, staff, term_payments, terms};
 
 /// A row of the `members` table. Select it with `Member::as_select()`, and
 /// embed it in a response with `#[serde(flatten)]` to send every column.
@@ -166,42 +166,144 @@ async fn set_role(
 	Ok(())
 }
 
-/// One row of the members table that officers see. Loaded straight from
-/// the query in `list_members`, whose columns must be in this order.
-///
-/// This is meant exclusively for a query joining members and staff tables
-#[derive(Queryable, Serialize, Debug)]
+/// One row of the members table that officers see. The browser works out every
+/// filter from these, so choosing one doesn't need another request.
+#[derive(Serialize, Debug)]
 pub struct MemberSummary {
 	pub net_id: String,
 	pub first_name: String,
 	pub last_name: String,
-	/// Whether they paid dues for the current term.
-	pub paid: bool,
+	/// The semester they joined in. `None` if it was before the first term.
+	pub joined: Option<String>,
+	pub has_major: bool,
 	#[serde(flatten)]
 	pub role: Role,
+	/// Every semester they paid dues for, newest first.
+	pub terms_paid: Vec<String>,
+	/// What they've attended, latest first. Empty if they never came.
+	pub attendance: Vec<Attendance>,
+}
+
+/// How often a member came to one project's events in one semester.
+#[derive(Serialize, Debug)]
+pub struct Attendance {
+	/// `None` if the events were before the first term.
+	pub semester: Option<String>,
+	/// `None` for club-wide events.
+	pub project: Option<String>,
+	/// How many of them they came to. Never 0.
+	pub events: u32,
+	/// The day of the latest one they came to.
+	pub last: NaiveDate,
 }
 
 /// Every member, newest first, whether or not they're active. Members who
 /// joined at the same moment (such as a batch import) are sorted by name.
+///
+/// `terms` is every term so far, from `terms_started_by`.
 pub async fn list_members(
 	conn: &mut AsyncPgConnection,
+	terms: &[Term],
 ) -> QueryResult<Vec<MemberSummary>> {
-	members::table
-		.left_join(staff::table)
+	// Three queries, joined by NetID here. Joining them in SQL would repeat each
+	// member once for every combination of their payments and events.
+	let mut terms_paid = terms_paid_by_member(conn, terms).await?;
+	let mut attendance = attendance_by_member(conn, terms).await?;
+	let rows: Vec<(String, String, String, NaiveDate, bool, Role)> =
+		members::table
+			.left_join(staff::table)
+			.select((
+				members::net_id,
+				members::first_name,
+				members::last_name,
+				club_date(members::date_joined),
+				members::major.is_not_null(),
+				Role::columns(),
+			))
+			.order((
+				members::date_joined.desc(),
+				members::last_name,
+				members::first_name,
+			))
+			.load(conn)
+			.await?;
+
+	let mut list = Vec::new();
+	for (net_id, first_name, last_name, joined, has_major, role) in rows {
+		list.push(MemberSummary {
+			terms_paid: terms_paid.remove(&net_id).unwrap_or_default(),
+			attendance: attendance.remove(&net_id).unwrap_or_default(),
+			net_id,
+			first_name,
+			last_name,
+			joined: semester_on(terms, joined),
+			has_major,
+			role,
+		});
+	}
+	Ok(list)
+}
+
+/// The semesters each member paid dues for, by NetID. A payment counts toward
+/// the term it was made in, like in `has_paid_term`.
+async fn terms_paid_by_member(
+	conn: &mut AsyncPgConnection,
+	terms: &[Term],
+) -> QueryResult<HashMap<String, Vec<String>>> {
+	let payments: Vec<(String, NaiveDate)> = term_payments::table
 		.select((
-			members::net_id,
-			members::first_name,
-			members::last_name,
-			has_paid_current_term(members::net_id),
-			Role::columns(),
+			term_payments::net_id,
+			club_date(term_payments::time_purchased),
 		))
-		.order((
-			members::date_joined.desc(),
-			members::last_name,
-			members::first_name,
-		))
+		.order(term_payments::time_purchased.desc())
 		.load(conn)
-		.await
+		.await?;
+
+	let mut by_member: HashMap<String, Vec<String>> = HashMap::new();
+	for (net_id, date) in payments {
+		let Some(semester) = semester_on(terms, date) else {
+			continue;
+		};
+		let paid = by_member.entry(net_id).or_default();
+		// Someone may have paid twice in one term
+		if !paid.contains(&semester) {
+			paid.push(semester);
+		}
+	}
+	Ok(by_member)
+}
+
+/// What each member has attended, by NetID.
+async fn attendance_by_member(
+	conn: &mut AsyncPgConnection,
+	terms: &[Term],
+) -> QueryResult<HashMap<String, Vec<Attendance>>> {
+	let check_ins: Vec<(String, Option<String>, NaiveDate)> = attendance::table
+		.inner_join(events::table)
+		.select((attendance::net_id, events::project, events::date))
+		.order(events::date.desc())
+		.load(conn)
+		.await?;
+
+	let mut by_member: HashMap<String, Vec<Attendance>> = HashMap::new();
+	for (net_id, project, date) in check_ins {
+		let semester = semester_on(terms, date);
+		let attended = by_member.entry(net_id).or_default();
+		let same = attended
+			.iter_mut()
+			.find(|a| a.semester == semester && a.project == project);
+		match same {
+			Some(a) => a.events += 1,
+			// The latest comes first, so this is the last time they came
+			None => attended.push(Attendance {
+				semester,
+				project,
+				events: 1,
+				last: date,
+			}),
+		}
+	}
+	Ok(by_member)
 }
 
 /// Everything about one member, for officers.

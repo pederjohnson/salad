@@ -1,0 +1,60 @@
+/* A row that scrolls sideways if it doesn't fit, and fades at each edge that has
+   more past it. Used by the event cards and the member filters. Set --gap to the
+   space between items. */
+
+.fade-scroll {
+	display: flex;
+	gap: var(--gap);
+	overflow-x: auto;
+	/* When the browser scrolls to an item, such as by tabbing to one that's out
+	   of view, stop with the item clear of the fade */
+	scroll-padding-inline: var(--fade-width);
+
+	--fade-width: 3rem;
+}
+
+/* The fade at each edge. Sticky keeps it at the edge while the items scroll
+   under it, and the negative margin cancels its width and gap, so that it
+   doesn't push the items aside. */
+.fade-scroll::before,
+.fade-scroll::after {
+	content: "";
+	position: sticky;
+	z-index: 1;
+	flex: none;
+	width: var(--fade-width);
+	pointer-events: none;
+
+	/* Hidden, except while the animation below shows it. The animation follows
+	   the scroll position instead of time, and does nothing if every item fits.
+	   A browser without `animation-timeline` never shows the fade. */
+	opacity: 0;
+	animation: show-fade linear both;
+	animation-timeline: scroll(x);
+}
+
+/* Shown over the first 3rem of scrolling */
+.fade-scroll::before {
+	left: 0;
+	margin-right: calc(0rem - var(--gap) - var(--fade-width));
+	background: linear-gradient(to right, var(--bg), transparent);
+	animation-range: 0 3rem;
+}
+
+/* Hidden over the last 3rem of scrolling */
+.fade-scroll::after {
+	right: 0;
+	margin-left: calc(0rem - var(--gap) - var(--fade-width));
+	background: linear-gradient(to left, var(--bg), transparent);
+	animation-direction: reverse;
+	animation-range: calc(100% - 3rem) 100%;
+}
+
+@keyframes show-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}

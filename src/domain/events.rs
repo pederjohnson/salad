@@ -10,7 +10,7 @@ use crate::domain::payments::sql::has_paid_term;
 use crate::domain::terms::term_on;
 use crate::schema::{attendance, events, members, reservations};
 
-mod sql {
+pub(crate) mod sql {
 	use diesel::expression::functions::declare_sql_function;
 	use diesel::sql_types::{Date, Timestamptz};
 

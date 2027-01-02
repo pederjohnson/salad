@@ -1,8 +1,8 @@
 //! The officer-only member list. Every route here takes `RequireOfficer`,
 //! which is what makes it officer-only (see extract.rs).
 //!
-//! - `GET /api/members` lists every member with whether they paid dues for the
-//!   current term.
+//! - `GET /api/members` lists every member, with the semesters they paid dues
+//!   for, and how often they came to each project's events.
 //! - `POST /api/members` creates a member.
 //! - `GET /api/members/{net_id}` has everything about one member.
 //! - `PATCH /api/members/{net_id}` changes some of a member's details, or their
@@ -10,13 +10,13 @@
 //!   officer.
 
 use axum::{Json, Router, extract::Path, http::StatusCode, routing::get};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::{AppError, AppState, Db, RequireOfficer, auth::normalize_net_id};
 use crate::domain::members::{
 	self, MemberChanges, MemberDetail, MemberSummary, NewMember,
 };
-use crate::domain::{auth::Role, projects};
+use crate::domain::{auth::Role, events::today, projects, terms};
 
 pub fn router() -> Router<AppState> {
 	Router::new()
@@ -24,11 +24,25 @@ pub fn router() -> Router<AppState> {
 		.route("/{net_id}", get(detail).patch(update))
 }
 
+#[derive(Serialize)]
+struct ListResponse {
+	/// Every semester so far, newest first. The first is the current one.
+	semesters: Vec<String>,
+	/// Newest first.
+	members: Vec<MemberSummary>,
+}
+
 async fn list(
 	_: RequireOfficer,
 	Db(mut conn): Db,
-) -> Result<Json<Vec<MemberSummary>>, AppError> {
-	Ok(Json(members::list_members(&mut conn).await?))
+) -> Result<Json<ListResponse>, AppError> {
+	let today = today(&mut conn).await?;
+	let terms = terms::terms_started_by(&mut conn, today).await?;
+	let members = members::list_members(&mut conn, &terms).await?;
+	Ok(Json(ListResponse {
+		semesters: terms.into_iter().map(|term| term.semester).collect(),
+		members,
+	}))
 }
 
 async fn detail(

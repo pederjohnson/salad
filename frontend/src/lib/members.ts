@@ -8,14 +8,41 @@ export function cleanNetId(text: string): string {
 	return text.replace(/[^a-z0-9]/gi, "").slice(0, 9);
 }
 
-/** One row of `GET /api/members`: `MemberSummary` in src/domain/members.rs. */
+/** One member of `GET /api/members`: `MemberSummary` in src/domain/members.rs. */
 export type MemberSummary = {
 	net_id: string;
 	first_name: string;
 	last_name: string;
-	/** Whether they paid dues for the current term. */
-	paid: boolean;
+	/** Like "Fall 2026". `null` if they joined before the first term. */
+	joined: string | null;
+	has_major: boolean;
+	/** Newest first. */
+	terms_paid: string[];
+	/** Latest first. Empty if they never came to anything. */
+	attendance: Attendance[];
 } & Role;
+
+/**
+ * How often a member came to one project's events in one semester: `Attendance`
+ * in the same file.
+ */
+export type Attendance = {
+	/** `null` if the events were before the first term. */
+	semester: string | null;
+	/** `null` for club-wide events. */
+	project: string | null;
+	events: number;
+	/** The day of the latest one they came to, like "2026-09-01". */
+	last: string;
+};
+
+/** `GET /api/members`: `ListResponse` in src/api/members.rs. */
+export type MemberList = {
+	/** Every semester so far, newest first. The first is the current one. */
+	semesters: string[];
+	/** Newest first. */
+	members: MemberSummary[];
+};
 
 /** `GET /api/members/{net_id}`: `MemberDetail` in src/domain/members.rs. */
 export type MemberDetails = {

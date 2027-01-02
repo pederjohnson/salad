@@ -15,7 +15,7 @@ import type { Project } from "../../lib/events";
 import {
 	type Major,
 	type MemberDetails,
-	type MemberSummary,
+	type MemberList,
 	NEW_MEMBER,
 } from "../../lib/members";
 import { SessionContext } from "../../lib/session";
@@ -25,7 +25,7 @@ import { paths } from "../../router";
 // The Members List: every member in the database, active or not. Officers only.
 //
 // They're all loaded in one request, so the table can search, filter, and sort
-// in the browser. About 1,400 members is about 140 KB, so no paging is needed.
+// in the browser. About 1,700 members is about 530 KB, so no paging is needed.
 //
 // The brackets in this file's name make the NetID optional, so it's the page for
 // both /members and /members/{net_id}, like events/[[id]].tsx. The New Member
@@ -48,7 +48,9 @@ export default function Members() {
 }
 
 function AllMembers() {
-	const members = createMemo(() => api<MemberSummary[]>("/members"));
+	const list = createMemo(() => api<MemberList>("/members"));
+	// For the table's project filter and the modal's drop-down
+	const projects = createMemo(() => api<Project[]>("/projects"));
 
 	// Without its data the table has nothing to show, so a failed load is
 	// shown here instead of as a toast. The nav bar stays usable.
@@ -66,8 +68,12 @@ function AllMembers() {
 			)}
 		>
 			<Loading fallback={<p class="muted">Loading members…</p>}>
-				<OpenMember onChange={() => refresh(members)} />
-				<MembersTable members={members()} />
+				<OpenMember projects={projects()} onChange={() => refresh(list)} />
+				<MembersTable
+					members={list().members}
+					semesters={list().semesters}
+					projects={projects()}
+				/>
 			</Loading>
 		</Errored>
 	);
@@ -75,6 +81,7 @@ function AllMembers() {
 
 /** The modal for the member in the address, if there is one. */
 function OpenMember(props: {
+	projects: Project[];
 	/** Loads the members table again. */
 	onChange: () => void;
 }) {
@@ -84,9 +91,8 @@ function OpenMember(props: {
 		if (params.net_id === "new") return NEW_MEMBER;
 		return api<MemberDetails>(`/members/${params.net_id}`);
 	});
-	// For the modal's drop-downs
+	// For the modal's drop-down
 	const majors = createMemo(() => api<Major[]>("/majors"));
-	const projects = createMemo(() => api<Project[]>("/projects"));
 
 	// A member who fails to load doesn't take the table down with them
 	return (
@@ -101,7 +107,7 @@ function OpenMember(props: {
 						<MemberModal
 							member={member()}
 							majors={majors()}
-							projects={projects()}
+							projects={props.projects}
 							onChange={() => {
 								props.onChange();
 								refresh(open);
